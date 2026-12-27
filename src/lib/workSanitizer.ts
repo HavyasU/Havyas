@@ -55,9 +55,32 @@ const SEED_SIGNATURES: SeedSignature[] = [
   },
 ];
 
+export function hasStaleSeedContent(work: Work): boolean {
+  const title = work.title || "";
+  const description = work.description || "";
+  const caseStudy = work.caseStudy || "";
+  const client = work.client || "";
+
+  for (const sig of SEED_SIGNATURES) {
+    if (sig.expectedTitleMatch.test(title)) {
+      continue;
+    }
+    if (
+      (description && sig.staleTextMatch.test(description)) ||
+      (caseStudy && sig.staleTextMatch.test(caseStudy)) ||
+      (client &&
+        ((sig.staleClientMatch && sig.staleClientMatch.test(client.trim())) ||
+          sig.staleTextMatch.test(client)))
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
- * Suppresses stale/mismatched seed metadata inherited from cloned remote records
- * across all live projects without inventing facts or mutating remote data.
+ * Displays live cloud Firestore project data as-is while guarding against
+ * accidentally cloned template strings from earlier seed records.
  */
 export function sanitizeWorkForDisplay(work: Work): Work {
   const title = work.title || "";

@@ -69,3 +69,12 @@ export interface Inquiry {
   status: 'new' | 'contacted' | 'closed';
   createdAt?: Date;
 }
+
+export interface ClientLogo {
+  id: string;
+  name: string;
+  logoUrl: string;
+  websiteUrl?: string;
+  order: number;
+  createdAt?: Date;
+}
