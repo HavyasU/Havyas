@@ -43,8 +43,8 @@ export default function Footer() {
             havyas<span className="text-[#6b7280]">.</span>
           </Link>
           <p className="text-[18px] md:text-[22px] text-[#e5e7eb] leading-[1.35] max-w-2xl">
-            Full-stack web &amp; mobile developer crafting scalable digital
-            products from Mangalore, India.
+            Full-stack software engineer crafting scalable web &amp; mobile
+            platforms from Mangalore, India.
           </p>
         </div>
 
@@ -116,7 +116,7 @@ export default function Footer() {
 
           <div className="lg:col-span-5 space-y-6">
             <p className="text-[20px] font-semibold text-[#6b7280]">
-              Stay connected w/ me.
+              Direct Inquiries
             </p>
             <a
               href="mailto:havyasu2005@gmail.com"

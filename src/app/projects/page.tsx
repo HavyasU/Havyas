@@ -9,7 +9,7 @@ export const revalidate = 300;
 export const metadata: Metadata = createPageMetadata({
   title: "Projects & Case Studies",
   description:
-    "Explore business websites, SaaS platforms, web applications, and mobile apps engineered by Havyas U for clients in Mangalore, Puttur, and coastal Karnataka.",
+    "Portfolio of production websites, SaaS platforms, web applications, and mobile solutions engineered by Havyas U for clients in Mangalore, Puttur, and beyond.",
   path: "/projects",
 });
 

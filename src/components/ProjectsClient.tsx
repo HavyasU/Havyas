@@ -96,9 +96,9 @@ export default function ProjectsClient({
               All <span className="text-[var(--text-accent-muted)]">works</span>
             </h1>
             <p className="text-[17px] md:text-[19px] text-[var(--text-secondary)] max-w-xl">
-              Production websites, custom management software, SaaS platforms,
-              and mobile applications built for clients across Mangalore,
-              Puttur, coastal Karnataka, and beyond.
+              Production websites, SaaS platforms, custom management systems,
+              and mobile applications delivered for organizations across
+              Mangalore, Puttur, and remote clients worldwide.
             </p>
           </div>
 

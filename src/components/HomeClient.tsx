@@ -393,7 +393,7 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
     }
     const timer = window.setInterval(() => {
       setActiveTestimonialIdx((prev) =>
-        prev >= testimonials.length - 1 ? 0 : prev + 1
+        prev >= testimonials.length - 1 ? 0 : prev + 1,
       );
     }, 5000);
     return () => window.clearInterval(timer);
@@ -459,18 +459,18 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
             ============================================ */}
         <section
           ref={heroRef}
-          className="relative min-h-[calc(100svh-80px)] lg:h-[calc(100svh-80px)] flex flex-col justify-between pt-2 sm:pt-5 md:pt-8 pb-3 sm:pb-5 overflow-hidden"
+          className="relative min-h-[calc(100svh-80px)] lg:h-[calc(100svh-80px)] flex flex-col justify-between pt-0 sm:pt-4 md:pt-7 pb-2 sm:pb-5 overflow-hidden"
         >
-          {/* Full-Hero 65% Width Light Repeating Name Wall Background Overlay */}
+          {/* Full-Hero Width Repeating Name Wall Background Overlay */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+            className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden pb-28 sm:pb-12 lg:pb-0"
           >
-            <div className="w-[92vw] sm:w-[75vw] lg:w-[65vw] max-w-[1120px] py-8 flex flex-col items-center justify-center gap-1 select-none blur-[0.6px] [mask-image:radial-gradient(ellipse_62%_60%_at_center,black_22%,transparent_72%)]">
+            <div className="w-[106vw] sm:w-[80vw] lg:w-[66vw] max-w-[1120px] py-2 sm:py-8 flex flex-col items-center justify-center gap-0.5 sm:gap-1 select-none blur-[0.5px] [mask-image:radial-gradient(ellipse_68%_62%_at_center,black_25%,transparent_75%)]">
               {["HAVYAS", "HAVYAS", "HAVYAS", "HAVYAS"].map((word, idx) => (
                 <span
                   key={idx}
-                  className="w-full text-center text-[15vw] sm:text-[10vw] lg:text-[8.5vw] font-extrabold uppercase leading-[0.88] tracking-[0.04em] whitespace-nowrap text-[var(--bg-body)] [paint-order:stroke_fill] [-webkit-text-stroke:2px_var(--text-primary)] opacity-[0.10]"
+                  className="w-full text-center text-[19vw] sm:text-[10vw] lg:text-[8.5vw] font-extrabold uppercase leading-[0.86] tracking-[0.04em] whitespace-nowrap text-[var(--bg-body)] [paint-order:stroke_fill] [-webkit-text-stroke:2px_var(--text-primary)] opacity-[0.14] sm:opacity-[0.11]"
                 >
                   {word}
                 </span>
@@ -478,10 +478,12 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
             </div>
           </div>
 
-          {/* Top Oversized Statement (Max 3 lines on mobile) */}
-          <div className="relative z-10 max-w-[1200px] w-full mx-auto px-5 sm:px-6 md:px-12 lg:px-[72px] text-center">
-            <h1 className="hero-reveal text-[28px] sm:text-[40px] md:text-[48px] lg:text-[56px] font-extrabold leading-[1.1] lg:leading-[1.08] tracking-[-0.03em] text-[var(--text-primary)] max-w-[920px] mx-auto">
-              Building digital products with emphasis on{" "}
+          {/* Top Oversized Statement (2 Lines) */}
+          <div className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 md:px-12 lg:px-[72px] text-center">
+            <h1 className="hero-reveal text-[clamp(19px,5.6vw,34px)] sm:text-[38px] md:text-[46px] lg:text-[56px] font-extrabold leading-[1.1] sm:leading-[1.08] tracking-[-0.03em] text-[var(--text-primary)] max-w-[920px] mx-auto">
+              Building digital products
+              <br />
+              with{" "}
               <span className="text-[var(--brand-accent)]">
                 clean engineering
               </span>
@@ -489,16 +491,16 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
           </div>
 
           {/* Middle Stage: Left Name + Bio/CTAs | Center Cutout | Right Capabilities/Stats */}
-          <div className="relative z-20 max-w-[1200px] w-full mx-auto px-5 sm:px-6 md:px-12 lg:px-[72px] flex-1 flex flex-col lg:grid lg:grid-cols-12 items-center lg:items-end justify-between lg:justify-normal gap-1.5 sm:gap-3 lg:gap-6 mt-1 lg:mt-0 min-h-0">
+          <div className="relative z-20 max-w-[1200px] w-full mx-auto px-4 sm:px-6 md:px-12 lg:px-[72px] flex-1 flex flex-col lg:grid lg:grid-cols-12 items-center lg:items-end justify-center lg:justify-normal gap-3 sm:gap-3.5 lg:gap-6 mt-0 min-h-0">
             {/* Left Bottom: Name + Intro + CTAs */}
-            <div className="hero-reveal lg:col-span-4 order-2 lg:order-1 space-y-2 sm:space-y-4 pb-0.5 lg:pb-6 text-center lg:text-left">
-              <div className="space-y-1">
-                <p className="text-[22px] sm:text-[28px] lg:text-[32px] font-black uppercase tracking-[-0.02em] leading-none text-[var(--text-primary)]">
+            <div className="hero-reveal lg:col-span-4 order-2 lg:order-1 mt-1.5 sm:mt-2.5 lg:mt-0 space-y-3.5 sm:space-y-4 pb-0.5 lg:pb-6 text-center lg:text-left relative z-20">
+              <div className="space-y-2">
+                <p className="text-[21px] sm:text-[28px] lg:text-[32px] font-black uppercase tracking-[-0.02em] leading-none text-[var(--text-primary)]">
                   HAVYAS <span className="text-[var(--brand-accent)]">U.</span>
                 </p>
-                <p className="text-[13px] sm:text-[14px] md:text-[16px] leading-[1.45] sm:leading-[1.55] text-[var(--text-secondary)] max-w-[310px] sm:max-w-[340px] mx-auto lg:mx-0">
-                  Freelance software developer serving Mangalore (Mangaluru),
-                  Puttur &amp; coastal Karnataka.
+                <p className="text-[13px] sm:text-[14px] md:text-[16px] leading-[1.55] text-[var(--text-secondary)] max-w-[335px] sm:max-w-[345px] mx-auto lg:mx-0">
+                  Full-stack software developer based in Mangalore &amp; Puttur,
+                  delivering scalable web and mobile solutions.
                 </p>
               </div>
 
@@ -506,7 +508,7 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
                 <a
                   href="#contact"
                   data-cta="hire_me"
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-accent)] text-white px-5 py-2.5 sm:px-6 sm:py-3 text-[12px] sm:text-[13px] md:text-[14px] font-bold uppercase tracking-wider hover:bg-[var(--brand-accent-hover)] shadow-md shadow-blue-600/20 transition-all"
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-accent)] text-white px-4 py-2 sm:px-6 sm:py-3 text-[12px] sm:text-[13px] md:text-[14px] font-bold uppercase tracking-wider hover:bg-[var(--brand-accent-hover)] shadow-md shadow-blue-600/20 transition-all"
                 >
                   <span>Hire Me</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -517,7 +519,7 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   download
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-body)]/90 backdrop-blur-sm px-4 py-2.5 sm:px-5 sm:py-3 text-[12px] sm:text-[13px] md:text-[14px] font-semibold text-[var(--text-primary)] hover:border-[var(--brand-accent)] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-body)]/90 backdrop-blur-sm px-4 py-2 sm:px-5 sm:py-3 text-[12px] sm:text-[13px] md:text-[14px] font-semibold text-[var(--text-primary)] hover:border-[var(--brand-accent)] transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   <span>Resume</span>
@@ -525,12 +527,16 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
               </div>
             </div>
 
-            {/* Center Column: Transparent Cutout PNG (Clipped cleanly above bottom strip) */}
-            <div className="hero-reveal lg:col-span-4 order-1 lg:order-2 relative flex justify-center items-end self-stretch h-full overflow-hidden">
+            {/* Center Column: Tightly-Cropped Portrait Cutout */}
+            <div className="hero-reveal lg:col-span-4 order-1 lg:order-2 relative flex justify-center items-end w-full lg:self-stretch lg:h-full overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[88%] bg-[radial-gradient(ellipse_62%_60%_at_50%_46%,rgba(37,99,235,0.14),transparent_72%)]"
+              />
               <img
-                src="/images/havyas/HavyasU.png"
+                src="/images/havyas/HavyasU-crop.png"
                 alt="Havyas U, freelance software developer in Mangalore and Puttur"
-                className="relative z-10 h-[24svh] min-h-[150px] max-h-[210px] sm:h-[30svh] sm:max-h-[280px] lg:h-[55svh] lg:max-h-full w-auto object-contain object-bottom [mask-image:linear-gradient(to_bottom,black_78%,transparent_100%)]"
+                className="relative z-10 h-[39svh] min-h-[260px] max-h-[360px] sm:h-[40svh] sm:max-h-[380px] lg:h-[54svh] lg:max-h-full w-auto object-contain object-bottom [mask-image:linear-gradient(to_bottom,black_88%,transparent_100%)]"
               />
             </div>
 
@@ -551,28 +557,28 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
                 </span>
               </div>
 
-              <div className="flex items-center justify-center lg:justify-end gap-6 pt-2 lg:pt-3 border-t border-[var(--border-color)]/70">
+              <div className="flex items-center justify-center lg:justify-end gap-6 pt-3 border-t border-[var(--border-color)]/70">
                 <div>
-                  <p className="text-[20px] font-bold text-[var(--text-primary)] leading-none">
+                  <p className="text-[18px] sm:text-[20px] font-bold text-[var(--text-primary)] leading-none">
                     3+
                   </p>
-                  <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                  <p className="text-[10.5px] sm:text-[11px] text-[var(--text-muted)] mt-0.5 sm:mt-1">
                     Years Exp
                   </p>
                 </div>
                 <div>
-                  <p className="text-[20px] font-bold text-[var(--text-primary)] leading-none">
+                  <p className="text-[18px] sm:text-[20px] font-bold text-[var(--text-primary)] leading-none">
                     {works.length}+
                   </p>
-                  <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                  <p className="text-[10.5px] sm:text-[11px] text-[var(--text-muted)] mt-0.5 sm:mt-1">
                     Projects
                   </p>
                 </div>
                 <div>
-                  <p className="text-[20px] font-bold text-[var(--text-primary)] leading-none">
+                  <p className="text-[18px] sm:text-[20px] font-bold text-[var(--text-primary)] leading-none">
                     10+
                   </p>
-                  <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                  <p className="text-[10.5px] sm:text-[11px] text-[var(--text-muted)] mt-0.5 sm:mt-1">
                     Clients
                   </p>
                 </div>
@@ -629,7 +635,7 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
               <div className="lg:col-span-9 space-y-5">
                 <ScrollRevealText
                   as="h2"
-                  text="Freelance software developer serving Mangalore, Puttur & coastal Karnataka"
+                  text="Engineering reliable web platforms, mobile apps, and custom business software"
                   className="text-[30px] sm:text-[40px] lg:text-[48px] font-semibold leading-[1.08] tracking-[-0.025em] text-[var(--text-primary)]"
                   initialOpacity={0.18}
                   start="top 90%"
@@ -637,7 +643,7 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
                 />
                 <ScrollRevealText
                   as="p"
-                  text="I partner with businesses, institutions, and founders across Mangaluru, Puttur, and nearby coastal Karnataka to build business websites, custom management software, SaaS products, and mobile applications using Next.js, React, React Native, Laravel, and Node.js."
+                  text="Based in Mangalore (Mangaluru) and Puttur, I partner with businesses, institutions, and founders across coastal Karnataka and beyond to architect production websites, custom management systems, SaaS platforms, and mobile applications using Next.js, React, React Native, Laravel, and Node.js."
                   className="text-[16px] md:text-[17px] leading-[1.55] text-[var(--text-secondary)] max-w-[650px]"
                   initialOpacity={0.18}
                   start="top 92%"
@@ -690,9 +696,8 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
                   Services &amp; Solutions
                 </h2>
                 <p className="text-[14px] md:text-[15px] text-[var(--text-muted)]">
-                  Business websites, web &amp; mobile applications, and custom
-                  management software for Mangalore, Puttur, and coastal
-                  Karnataka.
+                  End-to-end product engineering built for commercial
+                  reliability, speed, and long-term maintainability.
                 </p>
               </div>
 
@@ -737,8 +742,8 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
                   Selected works
                 </h2>
                 <p className="text-[14px] md:text-[15px] text-[var(--text-muted)]">
-                  Production websites, SaaS platforms, and custom software built
-                  for local institutions and businesses.
+                  Production websites, SaaS platforms, and bespoke systems
+                  delivered for clients and institutions.
                 </p>
               </div>
               <Link
@@ -788,13 +793,11 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
                   No projects loaded yet.
                 </p>
               ) : (
-                filteredWorks
-                  .slice(0, 4)
-                  .map((work) => (
-                    <div key={work.id} className="project-card-anim">
-                      <ProjectCard work={work} />
-                    </div>
-                  ))
+                filteredWorks.slice(0, 4).map((work) => (
+                  <div key={work.id} className="project-card-anim">
+                    <ProjectCard work={work} />
+                  </div>
+                ))
               )}
             </div>
           </div>
@@ -955,7 +958,7 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
                         aria-label="Previous testimonial"
                         onClick={() =>
                           setActiveTestimonialIdx((prev) =>
-                            prev === 0 ? testimonials.length - 1 : prev - 1
+                            prev === 0 ? testimonials.length - 1 : prev - 1,
                           )
                         }
                         className="w-9 h-9 rounded-full border border-[var(--border-color)] flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors cursor-pointer"
@@ -970,7 +973,7 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
                         aria-label="Next testimonial"
                         onClick={() =>
                           setActiveTestimonialIdx((prev) =>
-                            prev === testimonials.length - 1 ? 0 : prev + 1
+                            prev === testimonials.length - 1 ? 0 : prev + 1,
                           )
                         }
                         className="w-9 h-9 rounded-full border border-[var(--border-color)] flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors cursor-pointer"
@@ -1006,9 +1009,9 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
                   </span>
                 </h2>
                 <p className="text-[14px] md:text-[15px] text-[var(--text-muted)] max-w-xl mx-auto">
-                  Available for freelance business websites, web &amp; mobile
-                  apps, and custom software in Mangalore, Puttur, coastal
-                  Karnataka, and remotely.
+                  Accepting select engagements for business websites, web &amp;
+                  mobile applications, and custom software — based in Mangalore
+                  &amp; Puttur, working remotely worldwide.
                 </p>
               </div>
 
@@ -1043,92 +1046,91 @@ export default function HomeClient({ serverWorks }: { serverWorks?: Work[] }) {
 
             {/* Contact Form */}
             <div className="section-reveal max-w-2xl mx-auto w-full p-7 md:p-8 rounded-[24px] bg-[var(--bg-section-alt)] border border-[var(--border-color)]">
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="contact-name"
-                        className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-2"
-                      >
-                        Your Name
-                      </label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        placeholder="John Doe"
-                        required
-                        {...register("name")}
-                        className="w-full px-4 py-3 rounded-xl bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--text-primary)] transition-colors"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="contact-email"
-                        className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-2"
-                      >
-                        Your Email
-                      </label>
-                      <input
-                        id="contact-email"
-                        type="email"
-                        placeholder="john@example.com"
-                        required
-                        {...register("email")}
-                        className="w-full px-4 py-3 rounded-xl bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--text-primary)] transition-colors"
-                      />
-                    </div>
-                  </div>
-
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
-                      htmlFor="contact-message"
+                      htmlFor="contact-name"
                       className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-2"
                     >
-                      Message
+                      Your Name
                     </label>
-                    <textarea
-                      id="contact-message"
-                      placeholder="Tell me about your project, timeline, or inquiry..."
+                    <input
+                      id="contact-name"
+                      type="text"
+                      placeholder="John Doe"
                       required
-                      rows={4}
-                      {...register("message")}
-                      className="w-full px-4 py-3 rounded-xl bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--text-primary)] transition-colors resize-none"
+                      {...register("name")}
+                      className="w-full px-4 py-3 rounded-xl bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--text-primary)] transition-colors"
                     />
                   </div>
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-2"
+                    >
+                      Your Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      placeholder="john@example.com"
+                      required
+                      {...register("email")}
+                      className="w-full px-4 py-3 rounded-xl bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--text-primary)] transition-colors"
+                    />
+                  </div>
+                </div>
 
-                  <button
-                    type="submit"
-                    data-cta="contact_submit"
-                    disabled={isSubmitting}
-                    className="inline-flex items-center justify-center gap-2.5 w-full rounded-full bg-[var(--brand-accent)] text-white py-4 px-8 text-[15px] font-bold tracking-tight hover:bg-[var(--brand-accent-hover)] shadow-md shadow-blue-600/20 transition-all cursor-pointer disabled:opacity-50"
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-2"
                   >
-                    <span>
-                      {isSubmitting ? "Sending Message..." : "Send Message"}
-                    </span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    placeholder="Tell me about your project, timeline, or inquiry..."
+                    required
+                    rows={4}
+                    {...register("message")}
+                    className="w-full px-4 py-3 rounded-xl bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--text-primary)] transition-colors resize-none"
+                  />
+                </div>
 
-                  {isSubmitSuccessful && !submitError && (
-                    <p
-                      role="status"
-                      className="text-xs text-emerald-500 font-semibold text-center pt-1"
-                    >
-                      ✓ Message sent successfully! I&apos;ll get back to you
-                      soon.
-                    </p>
-                  )}
-                  {submitError && (
-                    <p
-                      role="alert"
-                      className="text-xs text-rose-500 font-semibold text-center pt-1"
-                    >
-                      {submitError}
-                    </p>
-                  )}
-                  <p className="text-[11px] text-[var(--text-muted)] text-center">
-                    Your details are used solely to reply to your inquiry.
+                <button
+                  type="submit"
+                  data-cta="contact_submit"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center justify-center gap-2.5 w-full rounded-full bg-[var(--brand-accent)] text-white py-4 px-8 text-[15px] font-bold tracking-tight hover:bg-[var(--brand-accent-hover)] shadow-md shadow-blue-600/20 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  <span>
+                    {isSubmitting ? "Sending Message..." : "Send Message"}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                {isSubmitSuccessful && !submitError && (
+                  <p
+                    role="status"
+                    className="text-xs text-emerald-500 font-semibold text-center pt-1"
+                  >
+                    ✓ Message sent successfully! I&apos;ll get back to you soon.
                   </p>
-                </form>
+                )}
+                {submitError && (
+                  <p
+                    role="alert"
+                    className="text-xs text-rose-500 font-semibold text-center pt-1"
+                  >
+                    {submitError}
+                  </p>
+                )}
+                <p className="text-[11px] text-[var(--text-muted)] text-center">
+                  Your details are used solely to reply to your inquiry.
+                </p>
+              </form>
             </div>
           </div>
         </section>

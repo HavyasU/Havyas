@@ -27,13 +27,13 @@ export const seoConfig = {
     "India",
   ],
   defaultTitle:
-    "Havyas U | Freelance Software Developer in Mangalore & Puttur",
+    "Havyas U | Freelance Software Developer — Mangalore & Puttur",
   titleTemplate: "%s | Havyas U",
   defaultDescription:
-    "Freelance software developer serving Mangalore and Puttur. I build business websites, web applications, mobile apps and custom software solutions.",
+    "Full-stack software developer based in Mangalore and Puttur, Karnataka. Engineering business websites, web applications, mobile apps, and custom software solutions.",
   defaultOgImage: "/opengraph-image",
   defaultOgAlt:
-    "Havyas U — Freelance Software Developer in Mangalore, Mangaluru & Puttur",
+    "Havyas U — Full-Stack Software Developer in Mangalore & Puttur",
   socialLinks: [
     "https://github.com/HavyasU",
     "https://www.linkedin.com/in/havyas-u-1220b3230/",
@@ -213,7 +213,7 @@ export function buildServicesJsonLd() {
     {
       name: "Business Website Development",
       description:
-        "Fast, SEO-ready responsive websites and custom portals for businesses and institutions in Mangalore, Puttur, and coastal Karnataka.",
+        "Fast, SEO-ready responsive websites and custom digital portals for businesses and institutions across Mangalore, Puttur, and coastal Karnataka.",
       serviceType: "Web Development",
     },
     {
