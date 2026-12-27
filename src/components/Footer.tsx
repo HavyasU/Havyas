@@ -32,7 +32,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="bg-[#030712] text-white border-t border-[#1f2937]">
+    <footer className="bg-[#02050e] text-white border-t border-[#162038]">
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 lg:px-[72px] pt-16 pb-12 space-y-14">
         {/* Top Wordmark + Tagline */}
         <div className="space-y-3">

@@ -45,15 +45,10 @@ main:has(.admin-shell) {
   padding: 1rem 1.25rem !important;
 }
 
-/* Admin Form Inputs & Buttons */
-.admin-shell button:not(.theme-toggle) {
-  padding: 0.75rem 1.5rem !important;
-}
-
+/* Admin Form Inputs & Typography */
 .admin-shell input,
 .admin-shell select,
 .admin-shell textarea {
-  padding: 0.75rem 1rem !important;
   font-family: var(--font-body) !important;
 }
 
@@ -121,10 +116,10 @@ html.lenis body {
 
 :root[data-theme="dark"],
 html.dark {
-  --bg-body: #030712;
-  --bg-section-alt: #0b1120;
-  --bg-card: #0b1120;
-  --bg-card-hover: #111827;
+  --bg-body: #02050e;
+  --bg-section-alt: #060b18;
+  --bg-card: #060b18;
+  --bg-card-hover: #0c1428;
   --text-primary: #f9fafb;
   --text-secondary: #d1d5db;
   --text-muted: #9ca3af;
@@ -132,14 +127,36 @@ html.dark {
   --accent: #ffffff;
   --brand-accent: #3b82f6;
   --brand-accent-hover: #60a5fa;
-  --accent-glow: rgba(59, 130, 246, 0.1);
-  --border-color: #1f2937;
-  --nav-bg: rgba(3, 7, 18, 0.9);
-  --nav-top-border: #1f2937;
-  --nav-bottom-border: #1f2937;
+  --accent-glow: rgba(59, 130, 246, 0.14);
+  --border-color: #162038;
+  --nav-bg: rgba(2, 5, 14, 0.88);
+  --nav-top-border: #162038;
+  --nav-bottom-border: #162038;
   --nav-text: #d1d5db;
   --nav-text-hover: #ffffff;
   --nav-text-active: #ffffff;
+}
+
+/* View Transition API: Top-Left Circular Theme Reveal */
+.theme-transitioning *,
+.theme-transitioning *::before,
+.theme-transitioning *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  will-change: clip-path;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -148,7 +165,8 @@ html.dark {
   }
   .circuit-dash-v,
   .circuit-dash-h,
-  .tech-marquee-track {
+  .tech-marquee-track,
+  .client-marquee-track {
     animation: none !important;
   }
 }
@@ -174,6 +192,31 @@ html.dark {
 }
 
 .tech-marquee-wrapper:hover .tech-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes clientMarqueeHorizontal {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.client-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: clientMarqueeHorizontal 38s linear infinite;
+}
+
+.client-marquee-track.reverse {
+  animation-direction: reverse;
+}
+
+.client-marquee-viewport:hover .client-marquee-track,
+.client-marquee-viewport:focus-within .client-marquee-track {
   animation-play-state: paused;
 }
 

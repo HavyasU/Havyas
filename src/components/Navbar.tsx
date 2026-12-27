@@ -1,14 +1,15 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, Moon, Sun, X } from "lucide-react";
 
 const navLinks = [
   { href: "#about", label: "About" },
-  { href: "#projects", label: "Works" },
   { href: "#services", label: "Services" },
+  { href: "#projects", label: "Works" },
   { href: "#experience", label: "Experience" },
   { href: "#contact", label: "Contact" },
 ];
@@ -79,8 +80,7 @@ export default function Navbar() {
     return null;
   }
 
-  const toggleTheme = () => {
-    const nextTheme = theme === "light" ? "dark" : "light";
+  const applyTheme = (nextTheme: "light" | "dark") => {
     setTheme(nextTheme);
     localStorage.setItem("theme", nextTheme);
     document.documentElement.setAttribute("data-theme", nextTheme);
@@ -89,6 +89,59 @@ export default function Navbar() {
     } else {
       document.documentElement.classList.remove("dark");
     }
+  };
+
+  const toggleTheme = () => {
+    const nextTheme = theme === "light" ? "dark" : "light";
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const docWithVT = document as Document & {
+      startViewTransition?: (cb: () => void) => {
+        ready: Promise<void>;
+        finished: Promise<void>;
+      };
+    };
+
+    if (!docWithVT.startViewTransition || prefersReducedMotion) {
+      applyTheme(nextTheme);
+      return;
+    }
+
+    const root = document.documentElement;
+    root.classList.add("theme-transitioning");
+    const endRadius = Math.hypot(window.innerWidth, window.innerHeight);
+
+    const transition = docWithVT.startViewTransition(() => {
+      flushSync(() => {
+        applyTheme(nextTheme);
+      });
+    });
+
+    transition.ready
+      .then(() => {
+        root.animate(
+          {
+            clipPath: [
+              "circle(0px at 0px 0px)",
+              `circle(${endRadius}px at 0px 0px)`,
+            ],
+          },
+          {
+            duration: 750,
+            easing: "cubic-bezier(0.25, 0.8, 0.25, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        );
+      })
+      .catch(() => {
+        // Fallback already applied
+      });
+
+    transition.finished.finally(() => {
+      root.classList.remove("theme-transitioning");
+    });
   };
 
   const isHomePage = pathname === "/";
@@ -188,7 +241,7 @@ export default function Navbar() {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="fixed inset-0 z-40 bg-[#030712] text-white pt-[104px] px-6 pb-10 flex flex-col justify-between md:hidden overflow-y-auto"
+          className="fixed inset-0 z-40 bg-[#02050e] text-white pt-[104px] px-6 pb-10 flex flex-col justify-between md:hidden overflow-y-auto"
         >
           <div className="flex flex-col gap-5">
             {navLinks.map((link, idx) =>

@@ -21,6 +21,7 @@ export default function SmoothScrollProvider({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const isAdminRoute = pathname?.startsWith("/admin") ?? false;
   const router = useRouter();
   const lenisRef = useRef<Lenis | null>(null);
   const routerRef = useRef(router);
@@ -30,6 +31,10 @@ export default function SmoothScrollProvider({
   }, [router]);
 
   useEffect(() => {
+    if (isAdminRoute) {
+      return;
+    }
+
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -39,6 +44,12 @@ export default function SmoothScrollProvider({
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       touchMultiplier: 1.5,
       smoothWheel: !prefersReducedMotion,
+      prevent: (node) =>
+        Boolean(
+          node.closest(
+            '[data-lenis-prevent], [role="dialog"], textarea, select, .admin-shell',
+          ),
+        ),
     });
     lenisRef.current = lenis;
 
@@ -117,7 +128,7 @@ export default function SmoothScrollProvider({
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [isAdminRoute]);
 
   // Scroll to hash target after direct load or cross-page navigation
   useEffect(() => {
@@ -159,23 +170,25 @@ export default function SmoothScrollProvider({
       passive: true,
     });
 
-    const scrollToTarget = (immediate = false) => {
+    const scrollToTarget = (duration: number) => {
       if (userInteracted) return;
       const target = document.getElementById(cleanId);
       if (!target || !lenisRef.current) return;
       ScrollTrigger.refresh();
       lenisRef.current.scrollTo(target, {
         offset: -104,
-        immediate,
-        duration: immediate || prefersReducedMotion ? 0 : 0.75,
+        duration: prefersReducedMotion ? 0 : duration,
       });
     };
 
-    const t1 = window.setTimeout(() => scrollToTarget(false), 120);
+    const t1 = window.setTimeout(() => scrollToTarget(1.0), 120);
 
-    // Re-align if delayed Firestore data or images shift layout within 2.5s
+    // Smoothly re-align if delayed Firestore data or images shift layout within 2.5s
+    let roTimer: number | undefined;
     const ro = new ResizeObserver(() => {
-      if (!userInteracted) scrollToTarget(true);
+      if (userInteracted) return;
+      if (roTimer) window.clearTimeout(roTimer);
+      roTimer = window.setTimeout(() => scrollToTarget(0.65), 100);
     });
     ro.observe(document.body);
 
@@ -187,6 +200,7 @@ export default function SmoothScrollProvider({
       window.removeEventListener("wheel", markUserInteracted);
       window.removeEventListener("touchstart", markUserInteracted);
       window.clearTimeout(t1);
+      if (roTimer) window.clearTimeout(roTimer);
       window.clearTimeout(stopObserving);
       ro.disconnect();
     };
