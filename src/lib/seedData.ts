@@ -99,7 +99,7 @@ export const seedWorks: Omit<Work, "id">[] = [
     description:
       "An elegant, earth-toned editorial landing page for a holistic therapy and wellness practice.",
     category: "UI Design",
-    coverImageUrl: "/images/holistic_healer.png",
+    coverImageUrl: "",
     client: "TheraStudio",
     specs: "Next.js, TailwindCSS, Framer Motion",
     tags: ["Branding", "Web Design", "Minimalism"],
@@ -114,7 +114,7 @@ export const seedWorks: Omit<Work, "id">[] = [
     description:
       "A high-end editorial website layout designed for luxury wellness retreats and nature spas.",
     category: "UI Design",
-    coverImageUrl: "/images/wellness_retreat.png",
+    coverImageUrl: "",
     client: "Aura Spas",
     specs: "Next.js, TailwindCSS, GSAP ScrollTrigger",
     tags: ["Luxurious", "Layout", "Animation"],
@@ -129,7 +129,7 @@ export const seedWorks: Omit<Work, "id">[] = [
     description:
       "An artistic and illustrative portfolio showcasing creative developer projects and custom character graphics.",
     category: "Creative Dev",
-    coverImageUrl: "/images/mr_minoru.png",
+    coverImageUrl: "",
     client: "Minoru Studios",
     specs: "React, Three.js, Spline, Tailwind",
     tags: ["Illustration", "Creative", "Interactive"],
@@ -144,7 +144,7 @@ export const seedWorks: Omit<Work, "id">[] = [
     description:
       "A minimalist, photography-centric editorial landing page showcasing LA-based photo shoots and portfolios.",
     category: "Photography Portfolio",
-    coverImageUrl: "/images/reseda.png",
+    coverImageUrl: "",
     client: "Sona Parazi",
     specs: "Next.js, TailwindCSS, Lenis Scroll",
     tags: ["Photography", "Minimalism", "Portfolio"],
@@ -174,7 +174,7 @@ export const seedWorks: Omit<Work, "id">[] = [
     description:
       "A sleek, high-end portfolio site for a modern luxury interior design and architecture studio.",
     category: "Architecture & Design",
-    coverImageUrl: "/images/spatial_design.png",
+    coverImageUrl: "",
     client: "Luxe Spaces",
     specs: "Next.js, GSAP, Framer Motion",
     tags: ["Interior", "Architecture", "Luxury"],
@@ -189,7 +189,7 @@ export const seedWorks: Omit<Work, "id">[] = [
     description:
       "A sophisticated editorial booking website for a boutique beauty and hair styling salon.",
     category: "Lifestyle & Beauty",
-    coverImageUrl: "/images/salon_emmeline.png",
+    coverImageUrl: "",
     client: "Salon Emmeline",
     specs: "Next.js, Firebase Auth, TailwindCSS",
     tags: ["Lifestyle", "Booking", "Editorial"],

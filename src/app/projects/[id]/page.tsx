@@ -6,20 +6,15 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
-import {
-  ArrowLeft,
-  ExternalLink,
-  Calendar,
-  User,
-  Compass,
-  Server,
-} from "lucide-react";
-import { subscribeToWork } from "@/lib/firestore";
+import { ArrowLeft, ExternalLink, User, Compass, Server } from "lucide-react";
+import { subscribeToWork, subscribeToWorks } from "@/lib/firestore";
+import { seedWorks } from "@/lib/seedData";
+import { sanitizeWorkForDisplay } from "@/lib/workSanitizer";
 import type { Work } from "@/types";
 import PageTransition from "@/components/motion/PageTransition";
+import ProjectDetailLoading from "./loading";
 
 // ============================================
 // Enhanced Markdown-to-JSX compiler
@@ -361,32 +356,104 @@ function renderMarkdown(mdText: string) {
   return elements;
 }
 
+function slugifyTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function findMatchingWork(list: Work[], targetId: string): Work | null {
+  const normalized = targetId.toLowerCase();
+  return (
+    list.find(
+      (w) =>
+        w.id === targetId ||
+        w.id.toLowerCase() === normalized ||
+        slugifyTitle(w.title) === normalized,
+    ) || null
+  );
+}
+
 export default function ProjectDetailsPage() {
   const params = useParams();
-  const router = useRouter();
-  const id = params.id as string;
+  const rawId = typeof params.id === "string" ? params.id : "";
+  const id = rawId ? decodeURIComponent(rawId) : "";
   const [work, setWork] = useState<Work | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id) {
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    let unsubFallback: (() => void) | undefined;
+
+    const tryFallbackLookup = () => {
+      try {
+        const cached = localStorage.getItem("cache_works");
+        if (cached) {
+          const parsed = JSON.parse(cached) as Work[];
+          const match = findMatchingWork(parsed, id);
+          if (match && !cancelled) {
+            setWork(match);
+            setLoading(false);
+          }
+        }
+      } catch {
+        // ignore invalid cache
+      }
+
+      if (!unsubFallback) {
+        unsubFallback = subscribeToWorks((list) => {
+          if (cancelled) return;
+          if (list.length > 0) {
+            try {
+              localStorage.setItem("cache_works", JSON.stringify(list));
+            } catch {
+              // ignore storage errors
+            }
+            const match = findMatchingWork(list, id);
+            if (match) {
+              setWork(match);
+              setLoading(false);
+              return;
+            }
+          }
+          const seedWithIds: Work[] = seedWorks.map((w, idx) => ({
+            id: String(idx + 1),
+            ...w,
+          }));
+          const seedMatch = findMatchingWork(seedWithIds, id);
+          if (seedMatch) {
+            setWork(seedMatch);
+          }
+          setLoading(false);
+        });
+      }
+    };
+
     const unsub = subscribeToWork(id, (data) => {
+      if (cancelled) return;
       if (data) {
         setWork(data);
+        setLoading(false);
       } else {
-        setWork(null);
+        tryFallbackLookup();
       }
-      setLoading(false);
     });
-    return () => unsub();
+
+    return () => {
+      cancelled = true;
+      unsub();
+      if (unsubFallback) unsubFallback();
+    };
   }, [id]);
 
   if (loading) {
-    return (
-      <div className="min-h-[70vh] flex items-center justify-center">
-        <div className="w-8 h-8 rounded-full border-2 border-text-primary border-t-transparent animate-spin" />
-      </div>
-    );
+    return <ProjectDetailLoading />;
   }
 
   if (!work) {
@@ -406,56 +473,98 @@ export default function ProjectDetailsPage() {
     );
   }
 
+  const displayWork = sanitizeWorkForDisplay(work);
+
   return (
     <PageTransition>
-      <div className="max-w-7xl mx-auto px-6 md:px-8 py-12">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 lg:px-[72px] py-12 md:py-16">
         {/* Back Link */}
         <Link
-          href="/#projects"
-          className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text-primary transition-colors mb-8"
+          href="/projects"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors mb-10"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Portfolio
+          <ArrowLeft className="w-4 h-4" /> Back to All Works
         </Link>
 
         {/* Hero Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-16">
-          <div className="lg:col-span-7 space-y-6">
-            <span className="text-xs uppercase font-bold tracking-widest text-text-secondary px-3 py-1.5 rounded-full bg-bg-section-alt border border-border-color">
-              {work.category}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-16">
+          <div className="lg:col-span-6 min-w-0 space-y-5">
+            <span className="inline-block text-xs uppercase font-semibold tracking-wider text-[var(--text-secondary)] px-3.5 py-1.5 rounded-full bg-[var(--bg-section-alt)] border border-[var(--border-color)]">
+              {displayWork.category}
             </span>
-            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-text-primary">
-              {work.title}
+            <h1 className="text-[clamp(26px,8vw,40px)] md:text-[56px] font-bold leading-[1.08] tracking-[-0.025em] text-[var(--text-primary)] break-words [overflow-wrap:anywhere]">
+              {displayWork.title}
             </h1>
-            <p className="text-lg text-text-muted leading-relaxed">
-              {work.description}
-            </p>
+            {displayWork.description && (
+              <p className="text-[17px] md:text-[19px] text-[var(--text-secondary)] leading-relaxed">
+                {displayWork.description}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-3 pt-2">
+              {displayWork.liveUrl && (
+                <a
+                  href={displayWork.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--text-primary)] text-[var(--bg-body)] px-6 py-3 text-sm font-semibold hover:opacity-90 transition-opacity"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  <span>Live Demo</span>
+                </a>
+              )}
+              {displayWork.githubUrl && (
+                <a
+                  href={displayWork.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-color)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors"
+                >
+                  <span>Source Code</span>
+                </a>
+              )}
+            </div>
           </div>
 
-          <div className="lg:col-span-5 relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-border-color">
-            <img
-              src={work.coverImageUrl || "/images/connectimage.png"}
-              alt={work.title}
-              className="w-full h-full object-cover"
-            />
+          <div className="lg:col-span-6 flex items-center justify-center lg:justify-end">
+            <div className="w-fit max-w-full rounded-[24px] overflow-hidden bg-[var(--bg-section-alt)] border border-[var(--border-color)] shadow-sm">
+              {displayWork.title?.toLowerCase().includes("hanumagiri") ||
+              displayWork.liveUrl?.toLowerCase().includes("hanumagiri.in") ||
+              displayWork.coverImageUrl ? (
+                <img
+                  src={
+                    displayWork.title?.toLowerCase().includes("hanumagiri") ||
+                    displayWork.liveUrl?.toLowerCase().includes("hanumagiri.in")
+                      ? "/images/hanumagiri-site-capture.png"
+                      : displayWork.coverImageUrl
+                  }
+                  alt={displayWork.title}
+                  className="block w-auto h-auto max-w-full max-h-[340px] sm:max-h-[420px] lg:max-h-[460px]"
+                />
+              ) : (
+                <div className="w-72 sm:w-96 aspect-[16/10] flex items-center justify-center px-6 text-center text-sm font-medium text-[var(--text-muted)]">
+                  {displayWork.title}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Details Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 border-t border-border-color pt-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 border-t border-[var(--border-color)] pt-12">
           {/* Left Column: Case Study */}
           <div className="lg:col-span-8 space-y-8">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-text-primary mb-6">
-                Case Study & Experience
+              <h2 className="text-[28px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-6">
+                Case Study &amp; Engineering
               </h2>
-              {work.caseStudy ? (
+              {displayWork.caseStudy ? (
                 <div className="prose dark:prose-invert max-w-none">
-                  {renderMarkdown(work.caseStudy)}
+                  {renderMarkdown(displayWork.caseStudy)}
                 </div>
               ) : (
-                <p className="text-text-secondary italic text-sm">
-                  No case study has been written for this project yet. Edit it
-                  via the admin panel to add one.
+                <p className="text-[var(--text-muted)] italic text-sm">
+                  Detailed case study notes for this project are not yet
+                  published.
                 </p>
               )}
             </div>
@@ -463,68 +572,70 @@ export default function ProjectDetailsPage() {
 
           {/* Right Column: Sidebar Specs */}
           <div className="lg:col-span-4 space-y-8">
-            <div className="p-6 md:p-8 rounded-3xl border border-border-color bg-bg-section-alt space-y-6">
-              <h3 className="text-lg font-bold border-b border-border-color pb-3">
+            <div className="p-6 md:p-8 rounded-[24px] border border-[var(--border-color)] bg-[var(--bg-section-alt)] space-y-6">
+              <h3 className="text-lg font-semibold border-b border-[var(--border-color)] pb-3 text-[var(--text-primary)]">
                 Project Specs
               </h3>
 
               <div className="space-y-4 text-sm">
                 {/* Client */}
-                <div className="flex items-center gap-3 text-text-secondary">
+                <div className="flex items-center gap-3 text-[var(--text-secondary)]">
                   <User className="w-[18px] h-[18px]" />
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-text-muted">
+                    <p className="text-[11px] uppercase font-semibold text-[var(--text-muted)]">
                       Client
                     </p>
-                    <p className="font-semibold text-text-primary">
-                      {work.client}
+                    <p className="font-semibold text-[var(--text-primary)]">
+                      {displayWork.client || "—"}
                     </p>
                   </div>
                 </div>
 
                 {/* Category */}
-                <div className="flex items-center gap-3 text-text-secondary">
+                <div className="flex items-center gap-3 text-[var(--text-secondary)]">
                   <Compass className="w-[18px] h-[18px]" />
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-text-muted">
+                    <p className="text-[11px] uppercase font-semibold text-[var(--text-muted)]">
                       Category
                     </p>
-                    <p className="font-semibold text-text-primary">
-                      {work.category}
+                    <p className="font-semibold text-[var(--text-primary)]">
+                      {displayWork.category || "Project"}
                     </p>
                   </div>
                 </div>
 
                 {/* Tech Stack */}
-                <div className="flex items-start gap-3 text-text-secondary">
+                <div className="flex items-start gap-3 text-[var(--text-secondary)]">
                   <Server className="w-[18px] h-[18px] mt-0.5" />
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-text-muted">
+                    <p className="text-[11px] uppercase font-semibold text-[var(--text-muted)]">
                       Technologies
                     </p>
-                    <p className="font-semibold text-text-primary mt-1">
-                      {work.specs}
+                    <p className="font-semibold text-[var(--text-primary)] mt-1">
+                      {displayWork.specs || "—"}
                     </p>
                   </div>
                 </div>
               </div>
 
               {/* Tags */}
-              <div className="border-t border-border-color pt-6 space-y-3">
-                <p className="text-[10px] uppercase font-bold text-text-muted">
-                  Tags
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {work.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-[10px] font-semibold text-text-secondary px-2.5 py-1 bg-bg-body border border-border-color rounded-full"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+              {(displayWork.tags || []).length > 0 && (
+                <div className="border-t border-[var(--border-color)] pt-6 space-y-3">
+                  <p className="text-[11px] uppercase font-semibold text-[var(--text-muted)]">
+                    Tags
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(displayWork.tags || []).map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-[12px] font-medium text-[var(--text-secondary)] px-3 py-1 bg-[var(--bg-body)] border border-[var(--border-color)] rounded-full"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>

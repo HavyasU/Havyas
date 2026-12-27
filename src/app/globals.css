@@ -5,6 +5,14 @@
 
 @theme {
   --font-display: var(--font-heading);
+  --color-bg-body: var(--bg-body);
+  --color-bg-section-alt: var(--bg-section-alt);
+  --color-bg-card: var(--bg-card);
+  --color-bg-card-hover: var(--bg-card-hover);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-border-color: var(--border-color);
 }
 
 main:has(.admin-shell) {
@@ -85,46 +93,128 @@ html.lenis body {
    Original Portfolio Stylesheet (Merged)
    ============================================ */
 
-:root {
-  --font-heading: "Outfit", sans-serif;
-  --font-body: "Inter", sans-serif;
-  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
+:root,
 :root[data-theme="light"] {
-  --bg-body: #ffffff;
-  --bg-section-alt: #f8fafc;
+  --font-heading: "Montserrat", sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --bg-body: #fbfaf7;
+  --bg-section-alt: #f4f3ef;
   --bg-card: #ffffff;
-  --bg-card-hover: #f1f5f9;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --accent: #0f172a;
-  --accent-glow: rgba(0, 0, 0, 0.05);
-  --border-color: #e2e8f0;
-  --nav-bg: rgba(255, 255, 255, 0.95);
-  --nav-top-border: #e2e8f0;
-  --nav-bottom-border: #0f172a;
-  --nav-text: #1e293b;
-  --nav-text-hover: #0f172a;
-  --nav-text-active: #0f172a;
+  --bg-card-hover: #f3f4f6;
+  --text-primary: #030712;
+  --text-secondary: #374151;
+  --text-muted: #6b7280;
+  --text-accent-muted: #6b7280;
+  --accent: #030712;
+  --brand-accent: #1d4ed8;
+  --brand-accent-hover: #1e40af;
+  --accent-glow: rgba(37, 99, 235, 0.08);
+  --border-color: #e5e7eb;
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --nav-top-border: #e5e7eb;
+  --nav-bottom-border: #e5e7eb;
+  --nav-text: #374151;
+  --nav-text-hover: #030712;
+  --nav-text-active: #030712;
 }
 
-:root[data-theme="dark"] {
-  --bg-body: #050505;
-  --bg-section-alt: #0a0a0a;
-  --bg-card: #050505;
-  --bg-card-hover: #141414;
-  --text-primary: #ffffff;
-  --text-secondary: #a3a3a3;
+:root[data-theme="dark"],
+html.dark {
+  --bg-body: #030712;
+  --bg-section-alt: #0b1120;
+  --bg-card: #0b1120;
+  --bg-card-hover: #111827;
+  --text-primary: #f9fafb;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
+  --text-accent-muted: #9ca3af;
   --accent: #ffffff;
-  --accent-glow: rgba(255, 255, 255, 0.05);
-  --border-color: #262626;
-  --nav-bg: rgba(5, 5, 5, 0.85);
-  --nav-top-border: #262626;
-  --nav-bottom-border: #ffffff;
-  --nav-text: #e2e8f0;
+  --brand-accent: #3b82f6;
+  --brand-accent-hover: #60a5fa;
+  --accent-glow: rgba(59, 130, 246, 0.1);
+  --border-color: #1f2937;
+  --nav-bg: rgba(3, 7, 18, 0.9);
+  --nav-top-border: #1f2937;
+  --nav-bottom-border: #1f2937;
+  --nav-text: #d1d5db;
   --nav-text-hover: #ffffff;
   --nav-text-active: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrub-word {
+    opacity: 1 !important;
+  }
+  .circuit-dash-v,
+  .circuit-dash-h,
+  .tech-marquee-track {
+    animation: none !important;
+  }
+}
+
+@keyframes techMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.tech-marquee-track {
+  display: flex;
+  width: max-content;
+  padding-right: 0.75rem;
+  animation: techMarquee 70s linear infinite;
+}
+
+.tech-marquee-track.reverse {
+  animation-direction: reverse;
+}
+
+.tech-marquee-wrapper:hover .tech-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes circuitFlowV {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 16px;
+  }
+}
+
+@keyframes circuitFlowH {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 16px 0;
+  }
+}
+
+.circuit-dash-v {
+  width: 2px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--brand-accent) 0 5px,
+    transparent 5px 10px
+  );
+  background-size: 2px 16px;
+  animation: circuitFlowV 1.2s linear infinite;
+}
+
+.circuit-dash-h {
+  height: 2px;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--brand-accent) 0 5px,
+    transparent 5px 10px
+  );
+  background-size: 16px 2px;
+  animation: circuitFlowH 1.2s linear infinite;
 }
 
 /* Alternate Section Background */
@@ -134,63 +224,93 @@ html.lenis body {
   border-bottom: 1px solid var(--border-color);
 }
 
-*,
-::before,
-::after {
-  box-sizing: border-box;
-}
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
 
-input::placeholder,
-textarea::placeholder {
-  color: var(--text-secondary) !important;
-  opacity: 0.8 !important;
-}
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
+  }
 
-html,
-body {
-  overflow-x: hidden !important;
-  max-width: 100vw !important;
-  width: 100%;
-  position: relative;
-  background-color: var(--bg-body);
-  color: var(--text-primary);
-  font-family: var(--font-body);
-  line-height: 1.6;
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
-}
+  html,
+  body {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+    width: 100%;
+    position: relative;
+    background-color: var(--bg-body);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
 
-a {
-  text-decoration: none;
-  color: inherit;
-  transition: var(--transition);
-}
+  /* Matte Paper Texture Overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.14;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncG type='linear' slope='1.4' intercept='-0.2'/%3E%3CfeFuncB type='linear' slope='1.4' intercept='-0.2'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+    background-size: 240px 240px;
+  }
 
-ul {
-  list-style: none;
-}
+  :root[data-theme="dark"] body::before,
+  html.dark body::before {
+    opacity: 0.09;
+    mix-blend-mode: overlay;
+  }
 
-img {
-  max-width: 100%;
-  display: block;
+  a {
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    line-height: 1.2;
+  }
+
+  section[id],
+  div[id] {
+    scroll-margin-top: 10px;
+  }
+
+  section[id],
+  div[id] {
+    scroll-margin-top: 10px;
+  }
 }
 
 .container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 2rem;
-}
-
-/* Typography */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-heading);
-  line-height: 1.2;
 }
 
 .section {
@@ -635,10 +755,11 @@ h6 {
   flex-direction: row;
   align-items: center;
   gap: 1.15rem;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.3s ease,
-              background-color 0.3s ease,
-              box-shadow 0.3s ease;
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
 }
 .stat-item:hover {
@@ -714,10 +835,11 @@ h6 {
   padding: 2.25rem 2rem;
   border: 1px solid var(--border-color);
   border-radius: 20px;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.3s ease,
-              background-color 0.3s ease,
-              box-shadow 0.3s ease;
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: column;
@@ -948,10 +1070,11 @@ h6 {
   padding: 2.25rem 2rem;
   border: 1px solid var(--border-color);
   border-radius: 20px;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.3s ease,
-              background-color 0.3s ease,
-              box-shadow 0.3s ease;
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
   text-align: left;
   display: flex;
   flex-direction: column;
@@ -1450,10 +1573,11 @@ h6 {
   border-radius: 16px;
   border: 1px solid var(--border-color);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.3s ease,
-              background-color 0.3s ease,
-              box-shadow 0.3s ease;
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
   position: relative;
 }
 
@@ -1588,7 +1712,10 @@ h6 {
   margin: 0 auto;
   text-align: center;
   position: relative;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
 }
 
 .testimonial-spotlight-card:hover {
@@ -1756,10 +1883,11 @@ h6 {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.3s ease,
-              background-color 0.3s ease,
-              box-shadow 0.3s ease;
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
   position: relative;
   overflow: hidden;
@@ -2006,9 +2134,10 @@ h6 {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.3s ease,
-              box-shadow 0.3s ease;
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .showcase-card:hover {
@@ -2187,10 +2316,11 @@ h6 {
   border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 1.15rem;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.3s ease,
-              background-color 0.3s ease,
-              box-shadow 0.3s ease;
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
 }
 

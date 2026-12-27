@@ -30,14 +30,14 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
         <script
           dangerouslySetInnerHTML={{
             __html: `
               (function () {
-                const theme = localStorage.getItem('theme') || 'dark';
+                const theme = localStorage.getItem('theme') || 'light';
                 if (theme === 'dark') {
                   document.documentElement.classList.add('dark');
                   document.documentElement.setAttribute('data-theme', 'dark');
@@ -58,11 +58,11 @@ export default function RootLayout({
           referrerPolicy="no-referrer"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-300">
+      <body className="min-h-full flex flex-col bg-[var(--bg-body)] text-[var(--text-primary)] transition-colors duration-300 antialiased">
         <AuthProvider>
           <SmoothScrollProvider>
             <Navbar />
-            <main className="flex-grow pt-[85px]">{children}</main>
+            <main className="flex-grow pt-[80px]">{children}</main>
             <Footer />
           </SmoothScrollProvider>
         </AuthProvider>

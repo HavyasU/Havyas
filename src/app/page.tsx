@@ -7,7 +7,17 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Download,
+  Mail,
+  MessageCircle,
+} from "lucide-react";
 import PageTransition from "@/components/motion/PageTransition";
+import ScrollRevealText from "@/components/motion/ScrollRevealText";
+import TechCircuit from "@/components/TechCircuit";
+import ProjectCard from "@/components/ProjectCard";
 import {
   subscribeToWorks,
   subscribeToServices,
@@ -34,88 +44,29 @@ import type {
 
 gsap.registerPlugin(ScrollTrigger);
 
-const initialWorks: Work[] = seedWorks.map((w, i) => ({ id: String(i + 1), ...w }));
-const initialServices: Service[] = seedServices.map((s, i) => ({ id: String(i + 1), ...s }));
-const initialExperiences: Experience[] = seedExperiences.map((e, i) => ({ id: String(i + 1), ...e }));
-const initialTestimonials: Testimonial[] = seedTestimonials.map((t, i) => ({ id: String(i + 1), ...t }));
-const initialEducation: Education[] = seedEducation.map((e, i) => ({ id: String(i + 1), ...e }));
-const initialCategories: string[] = Array.from(new Set(seedWorks.map((w) => w.category).filter(Boolean)));
-
-const defaultServiceImages = [
-  "https://images.unsplash.com/photo-1547658719-da2b51169166?q=80&w=800&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=800&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=800&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800&auto=format&fit=crop",
-];
-
-function getServiceIcon(title: string, index: number, existingIcon?: string): string {
-  if (
-    existingIcon &&
-    existingIcon !== "fa-code" &&
-    existingIcon.trim() !== ""
-  ) {
-    return existingIcon;
-  }
-  const t = (title || "").toLowerCase();
-  if (t.includes("web") || t.includes("site")) return "fa-laptop-code";
-  if (t.includes("app") || t.includes("mobile") || t.includes("android") || t.includes("ios"))
-    return "fa-mobile-screen-button";
-  if (t.includes("design") || t.includes("ui") || t.includes("ux") || t.includes("brand"))
-    return "fa-palette";
-  if (t.includes("api") || t.includes("backend") || t.includes("server"))
-    return "fa-server";
-  if (t.includes("devops") || t.includes("cloud") || t.includes("maint"))
-    return "fa-gauge-high";
-
-  const fallbackIcons = [
-    "fa-laptop-code",
-    "fa-mobile-screen-button",
-    "fa-palette",
-    "fa-server",
-    "fa-gauge-high",
-  ];
-  return fallbackIcons[index % fallbackIcons.length];
-}
-
-function getEnrichedService(service: Service, index: number): Service {
-  const seedMatch =
-    seedServices[index] ||
-    seedServices.find(
-      (s) => s.title.toLowerCase().trim() === service.title.toLowerCase().trim()
-    );
-  return {
-    ...service,
-    iconName: getServiceIcon(
-      service.title,
-      index,
-      service.iconName || seedMatch?.iconName
-    ),
-    imageUrl:
-      service.imageUrl && service.imageUrl.trim() !== ""
-        ? service.imageUrl
-        : seedMatch?.imageUrl ||
-          defaultServiceImages[index % defaultServiceImages.length],
-    deliverables:
-      service.deliverables && service.deliverables.length > 0
-        ? service.deliverables
-        : seedMatch?.deliverables || [
-            "Full custom architecture & development",
-            "Mobile-first responsive optimization",
-            "Performance & Core Web Vitals compliance",
-            "Comprehensive testing & production deployment",
-          ],
-    technologies:
-      service.technologies && service.technologies.length > 0
-        ? service.technologies
-        : seedMatch?.technologies || [
-            "Next.js",
-            "React",
-            "TypeScript",
-            "Tailwind CSS",
-          ],
-  };
-}
+const initialWorks: Work[] = seedWorks.map((w, i) => ({
+  id: String(i + 1),
+  ...w,
+}));
+const initialServices: Service[] = seedServices.map((s, i) => ({
+  id: String(i + 1),
+  ...s,
+}));
+const initialExperiences: Experience[] = seedExperiences.map((e, i) => ({
+  id: String(i + 1),
+  ...e,
+}));
+const initialTestimonials: Testimonial[] = seedTestimonials.map((t, i) => ({
+  id: String(i + 1),
+  ...t,
+}));
+const initialEducation: Education[] = seedEducation.map((e, i) => ({
+  id: String(i + 1),
+  ...e,
+}));
+const initialCategories: string[] = Array.from(
+  new Set(seedWorks.map((w) => w.category).filter(Boolean)),
+);
 
 function getInitialCached<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -129,259 +80,304 @@ function getInitialCached<T>(key: string, fallback: T): T {
   return fallback;
 }
 
+const capabilities = [
+  "FULL-STACK WEB",
+  "MOBILE APPS",
+  "UI/UX ENGINEERING",
+  "CLOUD & APIS",
+];
+
+const techGroups = [
+  {
+    label: "Frontend & Mobile",
+    items: [
+      "Next.js",
+      "React",
+      "React Native",
+      "TypeScript",
+      "Tailwind CSS",
+      "Redux Toolkit",
+    ],
+  },
+  {
+    label: "Backend & APIs",
+    items: [
+      "Node.js",
+      "Express.js",
+      "Python",
+      "Flask",
+      "REST APIs",
+      "Socket.io",
+    ],
+  },
+  {
+    label: "Database & Cloud",
+    items: ["Firebase", "MongoDB", "MySQL", "Vercel", "Cloudinary", "Git"],
+  },
+];
+
 export default function HomePage() {
-  const [mounted, setMounted] = useState(false);
-  const [services, setServices] = useState<Service[]>(() =>
-    getInitialCached("services", initialServices)
-  );
-  const [works, setWorks] = useState<Work[]>(() =>
-    getInitialCached("works", initialWorks)
-  );
-  const [experiences, setExperiences] = useState<Experience[]>(() =>
-    getInitialCached("experiences", initialExperiences)
-  );
-  const [testimonials, setTestimonials] = useState<Testimonial[]>(() =>
-    getInitialCached("testimonials", initialTestimonials)
-  );
-  const [educationList, setEducationList] = useState<Education[]>(() =>
-    getInitialCached("education", initialEducation)
-  );
+  const [services, setServices] = useState<Service[]>(initialServices);
+  const [works, setWorks] = useState<Work[]>(initialWorks);
+  const [experiences, setExperiences] =
+    useState<Experience[]>(initialExperiences);
+  const [testimonials, setTestimonials] =
+    useState<Testimonial[]>(initialTestimonials);
+  const [educationList, setEducationList] =
+    useState<Education[]>(initialEducation);
   const [resumeUrl, setResumeUrl] = useState<string>("/havyasU_Resume.pdf");
 
-  // Projects filtering
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [categories, setCategories] = useState<string[]>(initialCategories);
-
-  // Testimonials active slide
   const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  // Inquiry form
+  const heroRef = useRef<HTMLElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+
   const {
     register,
     handleSubmit,
+    setValue,
     reset,
     formState: { isSubmitting, isSubmitSuccessful },
-  } = useForm({
-    defaultValues: { name: "", email: "", message: "" },
-  });
-
-  const heroRef = useRef<HTMLDivElement>(null);
-  const statsRef = useRef<HTMLDivElement>(null);
+  } = useForm<{ name: string; email: string; message: string }>();
 
   useEffect(() => {
-    setMounted(true);
-
-    const unsubServices = subscribeToServices((data) => {
-      if (data && data.length > 0) {
-        setServices((prev) => {
-          if (JSON.stringify(prev) === JSON.stringify(data)) return prev;
-          try {
-            localStorage.setItem("cache_services", JSON.stringify(data));
-          } catch {}
-          return data;
-        });
+    const raf = requestAnimationFrame(() => {
+      const cachedWorks = getInitialCached("works", initialWorks);
+      if (cachedWorks !== initialWorks) {
+        setWorks(cachedWorks);
+        setCategories(
+          Array.from(new Set(cachedWorks.map((w) => w.category).filter(Boolean))),
+        );
       }
+      const cachedServices = getInitialCached("services", initialServices);
+      if (cachedServices !== initialServices) setServices(cachedServices);
+      const cachedExp = getInitialCached("experiences", initialExperiences);
+      if (cachedExp !== initialExperiences) setExperiences(cachedExp);
+      const cachedTest = getInitialCached("testimonials", initialTestimonials);
+      if (cachedTest !== initialTestimonials) setTestimonials(cachedTest);
+      const cachedEdu = getInitialCached("education", initialEducation);
+      if (cachedEdu !== initialEducation) setEducationList(cachedEdu);
     });
+
     const unsubWorks = subscribeToWorks((data) => {
       if (data && data.length > 0) {
-        setWorks((prev) => {
-          if (JSON.stringify(prev) === JSON.stringify(data)) return prev;
-          try {
-            localStorage.setItem("cache_works", JSON.stringify(data));
-          } catch {}
-          return data;
-        });
+        setWorks(data);
+        localStorage.setItem("cache_works", JSON.stringify(data));
         const cats = Array.from(
           new Set(data.map((w) => w.category).filter(Boolean)),
         );
         setCategories(cats);
       }
     });
+
+    const unsubServices = subscribeToServices((data) => {
+      if (data && data.length > 0) {
+        setServices(data);
+        localStorage.setItem("cache_services", JSON.stringify(data));
+      }
+    });
+
     const unsubExp = subscribeToExperiences((data) => {
       if (data && data.length > 0) {
-        setExperiences((prev) => {
-          if (JSON.stringify(prev) === JSON.stringify(data)) return prev;
-          try {
-            localStorage.setItem("cache_experiences", JSON.stringify(data));
-          } catch {}
-          return data;
-        });
+        setExperiences(data);
+        localStorage.setItem("cache_experiences", JSON.stringify(data));
       }
     });
-    const unsubTestimonials = subscribeToTestimonials((data) => {
+
+    const unsubTest = subscribeToTestimonials((data) => {
       if (data && data.length > 0) {
-        setTestimonials((prev) => {
-          if (JSON.stringify(prev) === JSON.stringify(data)) return prev;
-          try {
-            localStorage.setItem("cache_testimonials", JSON.stringify(data));
-          } catch {}
-          return data;
-        });
+        setTestimonials(data);
+        localStorage.setItem("cache_testimonials", JSON.stringify(data));
       }
     });
+
     const unsubEdu = subscribeToEducation((data) => {
       if (data && data.length > 0) {
-        setEducationList((prev) => {
-          if (JSON.stringify(prev) === JSON.stringify(data)) return prev;
-          try {
-            localStorage.setItem("cache_education", JSON.stringify(data));
-          } catch {}
-          return data;
-        });
+        setEducationList(data);
+        localStorage.setItem("cache_education", JSON.stringify(data));
       }
     });
-    const unsubResume = subscribeToResumeUrl(setResumeUrl);
 
-    // Refresh ScrollTrigger smoothly once layout is settled
-    const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 400);
+    const unsubResume = subscribeToResumeUrl((url) => {
+      if (url) setResumeUrl(url);
+    });
 
     return () => {
-      clearTimeout(timer);
-      unsubServices();
+      cancelAnimationFrame(raf);
       unsubWorks();
+      unsubServices();
       unsubExp();
-      unsubTestimonials();
+      unsubTest();
       unsubEdu();
       unsubResume();
     };
   }, []);
 
-  // Hero Intro GSAP Animation (Runs ONCE on mount)
   useGSAP(
     () => {
-      if (!mounted) return;
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      const tl = gsap.timeline();
-      tl.fromTo(
-        ".hero-content > *",
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.8, stagger: 0.12, ease: "power2.out" }
-      );
-      tl.fromTo(
-        ".hero-image-wrapper",
-        { opacity: 0, scale: 0.95 },
-        { opacity: 1, scale: 1, duration: 0.8, ease: "power2.out" },
-        "-=0.5"
-      );
-    },
-    { dependencies: [mounted] }
-  );
-
-  // Stats Counter ScrollTrigger Animation
-  useGSAP(
-    () => {
-      if (!mounted) return;
-
-      const statItems = gsap.utils.toArray(".stat-number");
-      statItems.forEach((item: any) => {
-        const targetVal = parseInt(item.getAttribute("data-target") || "0", 10);
-        const obj = { count: 0 };
-        gsap.to(obj, {
-          count: targetVal,
-          duration: 2,
-          ease: "power1.out",
-          scrollTrigger: {
-            trigger: item,
-            start: "top 85%",
-            toggleActions: "play none none none",
-          },
-          onUpdate: () => {
-            item.innerText = Math.floor(obj.count) + "+";
-          },
-        });
-      });
-    },
-    { dependencies: [mounted] }
-  );
-
-  // Section ScrollTrigger Reveal Animations
-  useGSAP(
-    () => {
-      if (!mounted) return;
-
-      // Animate section headings
-      const sections = gsap.utils.toArray<HTMLElement>("section");
-      sections.forEach((sec) => {
-        const title = sec.querySelector(".section-title");
-        const subtitle = sec.querySelector(".section-subtitle");
-        if (title || subtitle) {
-          gsap.fromTo(
-            [title, subtitle].filter(Boolean),
-            { opacity: 0, y: 25 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.8,
-              stagger: 0.15,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: sec,
-                start: "top 80%",
-                toggleActions: "play none none none",
-              },
-            }
-          );
-        }
+      // 0. Top Scroll Progress Bar (GPU scaleX only)
+      gsap.to(".scroll-progress-bar", {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: pageRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true,
+        },
       });
 
-      // Animate Service Cards
-      const serviceCards = gsap.utils.toArray(".service-deck-card, .service-card");
-      if (serviceCards.length > 0 && document.querySelector(".services-deck, .services-grid")) {
+      if (prefersReducedMotion) {
+        gsap.set(
+          ".hero-reveal, .scroll-text-reveal, .project-card-anim, .row-reveal, .tech-pill",
+          { opacity: 1, y: 0, scale: 1 }
+        );
+        return;
+      }
+
+      // 1. Hero Entrance (runs ONCE on mount — never replays on Firestore updates)
+      gsap.from(".hero-reveal", {
+        y: 24,
+        opacity: 0.2,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: "power3.out",
+        clearProps: "transform",
+      });
+
+      // 2. Ambient Light Orbs (GPU transform only)
+      gsap.to(".hero-light-orb", {
+        x: 24,
+        y: -18,
+        duration: 6,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+      gsap.to(".hero-light-orb-2", {
+        x: -20,
+        y: 16,
+        duration: 7,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+
+      // 3. On-Scroll Section Title & Block Reveals (always reaches 100% opacity on any screen)
+      const textEls = gsap.utils.toArray<HTMLElement>(".scroll-text-reveal");
+      textEls.forEach((el) => {
         gsap.fromTo(
-          serviceCards,
-          { opacity: 0, y: 35 },
+          el,
+          { opacity: 0.25, y: 14 },
           {
             opacity: 1,
             y: 0,
+            duration: 0.5,
+            ease: "power2.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 92%",
+              toggleActions: "play none none reverse",
+            },
+          }
+        );
+      });
+
+      // 5. One-time Card, Row & Tech Pill Reveals
+      const cards = gsap.utils.toArray<HTMLElement>(".project-card-anim");
+      if (cards.length > 0) {
+        gsap.fromTo(
+          cards,
+          { opacity: 0.25, y: 28, scale: 0.97 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
             duration: 0.7,
-            stagger: 0.12,
-            ease: "power2.out",
+            stagger: 0.14,
+            ease: "power3.out",
+            clearProps: "transform",
             scrollTrigger: {
-              trigger: document.querySelector(".services-deck") || ".services-grid",
+              trigger: "#projects",
               start: "top 82%",
-              toggleActions: "play none none none",
+              once: true,
             },
-          }
+          },
         );
       }
 
-      // Animate Project Cards
-      const projectCards = gsap.utils.toArray(".project-card-new");
-      if (projectCards.length > 0 && document.querySelector(".projects-grid")) {
+      const rows = gsap.utils.toArray<HTMLElement>(".row-reveal");
+      rows.forEach((row) => {
         gsap.fromTo(
-          projectCards,
-          { opacity: 0, y: 40 },
+          row,
+          { opacity: 0.25, y: 18 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.8,
-            stagger: 0.15,
+            duration: 0.55,
             ease: "power2.out",
+            clearProps: "transform",
             scrollTrigger: {
-              trigger: ".projects-grid",
-              start: "top 82%",
-              toggleActions: "play none none none",
+              trigger: row,
+              start: "top 88%",
+              once: true,
             },
-          }
+          },
+        );
+      });
+
+      const techPills = gsap.utils.toArray<HTMLElement>(".tech-pill");
+      if (techPills.length > 0) {
+        gsap.fromTo(
+          techPills,
+          { opacity: 0.3, scale: 0.94 },
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 0.45,
+            stagger: 0.025,
+            ease: "power2.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: "#skills",
+              start: "top 88%",
+              once: true,
+            },
+          },
         );
       }
     },
-    { dependencies: [mounted] }
+    { scope: pageRef, dependencies: [] },
   );
+
+  // Refresh ScrollTrigger bounds silently when Firestore data updates (never replays animations)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [works.length, services.length, experiences.length, educationList.length]);
 
   const onSubmit = async (data: {
     name: string;
     email: string;
     message: string;
   }) => {
+    setSubmitError(null);
     try {
       await addInquiry(data);
       reset();
     } catch (e) {
       console.error(e);
-      alert("Could not submit inquiry. Check your console.");
+      setSubmitError("Could not send message right now. Please try email or WhatsApp.");
     }
   };
 
@@ -390,900 +386,667 @@ export default function HomePage() {
       ? works
       : works.filter((w) => w.category === activeCategory);
 
+  const prefillServiceMessage = (serviceTitle: string) => {
+    setValue(
+      "message",
+      `Hi Havyas, I would like to inquire about your ${serviceTitle} service.`,
+      { shouldDirty: true, shouldValidate: true },
+    );
+    setTimeout(() => {
+      const msgInput = document.getElementById(
+        "contact-message",
+      ) as HTMLTextAreaElement | null;
+      msgInput?.focus();
+    }, 200);
+  };
+
   return (
     <PageTransition>
-      {/* ============================================
-         Hero Section
-         ============================================ */}
-      <section id="about" ref={heroRef} className="hero-section">
-        <div className="container hero-container">
-          <div className="hero-content">
-            <span className="greeting">Hey there, I&apos;m</span>
-            <h1 className="hero-name">Havyas U</h1>
-            <h2 className="hero-title">Full Stack Developer</h2>
-            <p className="hero-description">
-              Crafting robust and scalable web applications from Mangalore,
-              Karnataka. Currently pursuing MCA at Nitte University.
-            </p>
-            <div className="hero-buttons">
-              <a
-                href={resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                download
-                className="btn btn-primary"
-              >
-                Download CV{" "}
-                <i
-                  className="fa-solid fa-download"
-                  style={{ marginLeft: "6px" }}
-                ></i>
-              </a>
-              <a href="#contact" className="btn btn-secondary">
-                Let&apos;s Talk
-              </a>
-            </div>
-          </div>
-          <div className="hero-image-wrapper">
-            <div className="hero-image">
-              <img src="/images/havyasRai.jpg" alt="Havyas U" />
-            </div>
-          </div>
-        </div>
-      </section>
+      <div ref={pageRef} className="relative overflow-x-clip">
+        {/* Top Scroll Progress Indicator */}
+        <div
+          aria-hidden="true"
+          className="scroll-progress-bar fixed top-[80px] left-0 right-0 h-[2.5px] bg-[var(--brand-accent)] origin-left z-40 pointer-events-none"
+          style={{ transform: "scaleX(0)" }}
+        />
 
-      {/* ============================================
-         Stats Section
-         ============================================ */}
-      <section ref={statsRef} className="stats-section section-alt">
-        <div className="container">
-          <div className="stats-grid">
-            <div className="stat-item">
-              <div className="stat-icon-box">
-                <i className="fa-solid fa-code-commit"></i>
-              </div>
-              <div>
-                <h2 className="stat-number" data-target="3">
-                  0+
-                </h2>
-                <p>Years Experience</p>
-              </div>
-            </div>
-            <div className="stat-item">
-              <div className="stat-icon-box">
-                <i className="fa-solid fa-layer-group"></i>
-              </div>
-              <div>
-                <h2 className="stat-number" data-target="15">
-                  0+
-                </h2>
-                <p>Projects Delivered</p>
-              </div>
-            </div>
-            <div className="stat-item">
-              <div className="stat-icon-box">
-                <i className="fa-solid fa-award"></i>
-              </div>
-              <div>
-                <h2 className="stat-number" data-target="10">
-                  0+
-                </h2>
-                <p>Happy Clients</p>
-              </div>
+        {/* ============================================
+            1. Hero Section (Centered Cutout Editorial Layout)
+            ============================================ */}
+        <section
+          ref={heroRef}
+          className="relative min-h-[calc(100svh-80px)] lg:h-[calc(100svh-80px)] flex flex-col justify-between pt-3 sm:pt-5 md:pt-8 pb-4 sm:pb-5 overflow-hidden"
+        >
+          {/* Full-Hero 65% Width Light Repeating Name Wall Background Overlay */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+          >
+            <div className="w-[92vw] sm:w-[75vw] lg:w-[65vw] max-w-[1120px] py-8 flex flex-col items-center justify-center gap-1 select-none blur-[0.6px] [mask-image:radial-gradient(ellipse_62%_60%_at_center,black_22%,transparent_72%)]">
+              {["HAVYAS", "HAVYAS", "HAVYAS", "HAVYAS"].map((word, idx) => (
+                <span
+                  key={idx}
+                  className="w-full text-center text-[15vw] sm:text-[10vw] lg:text-[8.5vw] font-extrabold uppercase leading-[0.88] tracking-[0.04em] whitespace-nowrap text-[var(--bg-body)] [paint-order:stroke_fill] [-webkit-text-stroke:2px_var(--text-primary)] opacity-[0.10]"
+                >
+                  {word}
+                </span>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* ============================================
-         Design Proof & Styles Showcase (Before Education)
-         ============================================ */}
-      <section className="section showcase-section overflow-hidden py-12">
-        <div>
-          <div className="ui-showcase-marquee">
-            {/* Row 1: Slides Left */}
-            <div className="marquee-wrapper">
-              <div className="marquee-row marquee-left">
-                {works.length === 0 ? (
-                  <p className="text-text-secondary italic text-center py-4">
-                    No design proofs loaded yet.
+          {/* Top Oversized Statement (Max 3 lines on mobile) */}
+          <div className="relative z-10 max-w-[1200px] w-full mx-auto px-5 sm:px-6 md:px-12 lg:px-[72px] text-center">
+            <h1 className="hero-reveal text-[28px] sm:text-[40px] md:text-[48px] lg:text-[56px] font-extrabold leading-[1.1] lg:leading-[1.08] tracking-[-0.03em] text-[var(--text-primary)] max-w-[920px] mx-auto">
+              Building digital products with emphasis on{" "}
+              <span className="text-[var(--brand-accent)]">
+                clean engineering
+              </span>
+            </h1>
+          </div>
+
+          {/* Middle Stage: Left Name + Bio/CTAs | Center Cutout | Right Capabilities/Stats */}
+          <div className="relative z-20 max-w-[1200px] w-full mx-auto px-5 sm:px-6 md:px-12 lg:px-[72px] flex-1 flex flex-col lg:grid lg:grid-cols-12 items-center lg:items-end justify-evenly lg:justify-normal gap-2 sm:gap-3 lg:gap-6 mt-1 lg:mt-0 min-h-0">
+            {/* Left Bottom: Name + Intro + CTAs */}
+            <div className="hero-reveal lg:col-span-4 order-2 lg:order-1 space-y-3 sm:space-y-4 pb-1 lg:pb-6 text-center lg:text-left">
+              <div className="space-y-1">
+                <p className="text-[22px] sm:text-[28px] lg:text-[32px] font-black uppercase tracking-[-0.02em] leading-none text-[var(--text-primary)]">
+                  HAVYAS <span className="text-[var(--brand-accent)]">U.</span>
+                </p>
+                <p className="text-[13px] sm:text-[14px] md:text-[16px] leading-[1.45] sm:leading-[1.55] text-[var(--text-secondary)] max-w-[310px] sm:max-w-[340px] mx-auto lg:mx-0">
+                  Full-Stack Developer crafting scalable web &amp; mobile
+                  products from Mangalore.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-accent)] text-white px-5 py-2.5 sm:px-6 sm:py-3 text-[12px] sm:text-[13px] md:text-[14px] font-bold uppercase tracking-wider hover:bg-[var(--brand-accent-hover)] shadow-md shadow-blue-600/20 transition-all"
+                >
+                  <span>Hire Me</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-body)]/90 backdrop-blur-sm px-4 py-2.5 sm:px-5 sm:py-3 text-[12px] sm:text-[13px] md:text-[14px] font-semibold text-[var(--text-primary)] hover:border-[var(--brand-accent)] transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Resume</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Center Column: Transparent Cutout PNG (Clipped cleanly above bottom strip) */}
+            <div className="hero-reveal lg:col-span-4 order-1 lg:order-2 relative flex justify-center items-end self-stretch h-full overflow-hidden">
+              <img
+                src="/images/havyas/HavyasU.png"
+                alt="Havyas U"
+                className="relative z-10 h-[280px] sm:h-[340px] lg:h-[55svh] lg:max-h-full w-auto object-contain object-bottom [mask-image:linear-gradient(to_bottom,black_78%,transparent_100%)]"
+              />
+            </div>
+
+            {/* Right Column: Capabilities & Metrics */}
+            <div className="hero-reveal lg:col-span-4 order-3 space-y-3 sm:space-y-4 pb-1 lg:pb-6 text-center lg:text-right">
+              <div className="hidden lg:flex flex-col items-end gap-1.5 text-[15px] font-medium">
+                <span className="text-[var(--text-primary)] font-semibold">
+                  Full-Stack Web Engineering
+                </span>
+                <span className="text-[var(--text-muted)]">
+                  Mobile Applications
+                </span>
+                <span className="text-[var(--text-muted)]">
+                  UI/UX Architecture
+                </span>
+                <span className="text-[var(--text-muted)]">
+                  Cloud &amp; Scalable APIs
+                </span>
+              </div>
+
+              <div className="flex items-center justify-center lg:justify-end gap-6 pt-2 lg:pt-3 border-t border-[var(--border-color)]/70">
+                <div>
+                  <p className="text-[20px] font-bold text-[var(--text-primary)] leading-none">
+                    3+
                   </p>
-                ) : (
-                  [...works, ...works, ...works].map((work, idx) => (
-                    <div
-                      className="showcase-card"
-                      key={`proof-r1-${work.id}-${idx}`}
-                    >
-                      <div className="browser-top-bar">
-                        <div className="browser-dots">
-                          <span className="dot dot-red"></span>
-                          <span className="dot dot-yellow"></span>
-                          <span className="dot dot-green"></span>
-                        </div>
-                        <div className="browser-url">
-                          havyas.in/
-                          {work.title.toLowerCase().replace(/\s+/g, "-")}
-                        </div>
-                      </div>
-                      <div className="showcase-image-container">
-                        <img
-                          src={work.coverImageUrl || "/images/connectimage.png"}
-                          alt={work.title}
-                        />
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {/* Row 2: Slides Right */}
-            <div className="marquee-wrapper">
-              <div className="marquee-row marquee-right">
-                {works.length === 0 ? (
-                  <p className="text-text-secondary italic text-center py-4">
-                    No design proofs loaded yet.
+                  <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                    Years Exp
                   </p>
-                ) : (
-                  [...works, ...works, ...works].reverse().map((work, idx) => (
-                    <div
-                      className="showcase-card"
-                      key={`proof-r2-${work.id}-${idx}`}
-                    >
-                      <div className="browser-top-bar">
-                        <div className="browser-dots">
-                          <span className="dot dot-red"></span>
-                          <span className="dot dot-yellow"></span>
-                          <span className="dot dot-green"></span>
-                        </div>
-                        <div className="browser-url">
-                          havyas.in/
-                          {work.title.toLowerCase().replace(/\s+/g, "-")}
-                        </div>
-                      </div>
-                      <div className="showcase-image-container">
-                        <img
-                          src={work.coverImageUrl || "/images/connectimage.png"}
-                          alt={work.title}
-                        />
-                      </div>
-                    </div>
-                  ))
-                )}
+                </div>
+                <div>
+                  <p className="text-[20px] font-bold text-[var(--text-primary)] leading-none">
+                    {works.length}+
+                  </p>
+                  <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                    Projects
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[20px] font-bold text-[var(--text-primary)] leading-none">
+                    10+
+                  </p>
+                  <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                    Clients
+                  </p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* ============================================
-         Education Section
-         ============================================ */}
-      <section id="education" className="section education-section section-alt">
-        <div className="container">
-          <div className="section-header">
-            <span className="section-badge">
-              <i className="fa-solid fa-graduation-cap"></i> Academics
-            </span>
-            <h2 className="section-title">Education</h2>
-            <p className="section-subtitle">
-              Academic foundations, technical degrees, and ongoing computer science research
-            </p>
-          </div>
-
-          <div className="education-grid">
-            {educationList.length === 0 ? (
-              <p className="text-text-secondary italic text-center col-span-full">
-                No education history added yet.
+          {/* Bottom Anchor Strip (Center-aligned, 100% inside first 100vh) */}
+          <div className="relative z-20 max-w-[1200px] w-full mx-auto px-5 sm:px-6 md:px-12 lg:px-[72px] pt-3.5 border-t border-[var(--border-color)] hidden md:grid grid-cols-4 gap-6 text-center text-[12px] shrink-0">
+            <div>
+              <p className="font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                Next.js &amp; React
               </p>
-            ) : (
-              educationList.map((edu) => (
-                <div key={edu.id} className="education-card">
-                  <div>
-                    <div className="education-card-header">
-                      <div>
-                        <span className="edu-year-badge">{edu.year}</span>
-                        <h3>{edu.degree}</h3>
-                        <h4>
-                          <i className="fa-solid fa-building-columns text-xs opacity-70"></i>
-                          {edu.institution}
-                        </h4>
-                      </div>
-                      <div className="edu-icon-box">
-                        <i className="fa-solid fa-graduation-cap"></i>
-                      </div>
-                    </div>
-                    <p>{edu.description}</p>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================
-         Work Experience Section
-         ============================================ */}
-      <section id="experience" className="section experience-section">
-        <div className="container">
-          <div className="section-header">
-            <span className="section-badge">
-              <i className="fa-solid fa-briefcase"></i> Career Journey
-            </span>
-            <h2 className="section-title">Work Experience</h2>
-            <p className="section-subtitle">
-              Professional engineering roles, software development impact, and industry contributions
-            </p>
-          </div>
-
-          <div className="timeline-container">
-            <div className="timeline-line"></div>
-            {experiences.length === 0 ? (
-              <p className="text-text-secondary italic text-center">
-                No work experience loaded yet.
+              <p className="text-[var(--text-muted)] mt-0.5">
+                Fast, SEO-ready web apps
               </p>
-            ) : (
-              experiences.map((exp, index) => {
-                const isLeft = index % 2 === 0;
-                const roleLower = exp.role.toLowerCase();
-                let iconClass = "fa-briefcase";
-                if (
-                  roleLower.includes("developer") ||
-                  roleLower.includes("engineer") ||
-                  roleLower.includes("programmer")
-                ) {
-                  iconClass = "fa-code";
-                } else if (
-                  roleLower.includes("design") ||
-                  roleLower.includes("ui") ||
-                  roleLower.includes("ux")
-                ) {
-                  iconClass = "fa-palette";
-                } else if (roleLower.includes("intern")) {
-                  iconClass = "fa-laptop-code";
-                }
-
-                return (
-                  <div
-                    className={`timeline-item ${isLeft ? "left" : "right"}`}
-                    key={exp.id}
-                  >
-                    <div className="timeline-dot"></div>
-                    <div className="timeline-card">
-                      <div className="timeline-card-header">
-                        <div className="timeline-title-group">
-                          <h3>{exp.role}</h3>
-                          <span className="timeline-company">
-                            <i className="fa-solid fa-building text-xs opacity-70 mr-1.5"></i>
-                            {exp.company}
-                          </span>
-                        </div>
-                        <div className="timeline-icon-box">
-                          <i className={`fa-solid ${iconClass}`}></i>
-                        </div>
-                      </div>
-                      <span className="timeline-duration">{exp.duration}</span>
-                      <p className="timeline-description">{exp.description}</p>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================
-      {/* ============================================
-         Tech Stack / Skills
-         ============================================ */}
-      <section id="skills" className="section skills-section section-alt">
-        <div className="container">
-          <div className="section-header">
-            <span className="section-badge">
-              <i className="fa-solid fa-code"></i> Tech Stack
-            </span>
-            <h2 className="section-title">Technical Expertise</h2>
-            <p className="section-subtitle">
-              Core technologies, frameworks, and modern tools leveraged to architect high-performance web & mobile systems
-            </p>
-          </div>
-
-          <div className="skills-grid">
-            {/* 1. Frontend & Mobile */}
-            <div className="skill-category">
-              <div>
-                <div className="skill-category-header">
-                  <div className="skill-icon-box">
-                    <i className="fa-solid fa-code"></i>
-                  </div>
-                  <div>
-                    <h3>Frontend & Mobile</h3>
-                    <span className="skill-category-subtitle">
-                      Responsive UI/UX & Native Systems
-                    </span>
-                  </div>
-                </div>
-                <div className="skill-tags">
-                  {[
-                    "React Native",
-                    "Next.js",
-                    "React.js",
-                    "TypeScript",
-                    "JavaScript (ES6+)",
-                    "Tailwind CSS",
-                    "HTML5 / CSS3",
-                    "Sass",
-                    "Redux Toolkit",
-                  ].map((skill) => (
-                    <span key={skill} className="skill-tag">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
             </div>
-
-            {/* 2. Backend & Architecture */}
-            <div className="skill-category">
-              <div>
-                <div className="skill-category-header">
-                  <div className="skill-icon-box">
-                    <i className="fa-solid fa-server"></i>
-                  </div>
-                  <div>
-                    <h3>Backend & Core Logic</h3>
-                    <span className="skill-category-subtitle">
-                      Scalable APIs & Microservices
-                    </span>
-                  </div>
-                </div>
-                <div className="skill-tags">
-                  {[
-                    "Node.js",
-                    "Express.js",
-                    "Python",
-                    "Flask",
-                    "RESTful APIs",
-                    "Socket.io",
-                    "JWT Auth",
-                    "Middleware Engine",
-                  ].map((skill) => (
-                    <span key={skill} className="skill-tag">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* 3. Database & Dev Tools */}
-            <div className="skill-category">
-              <div>
-                <div className="skill-category-header">
-                  <div className="skill-icon-box">
-                    <i className="fa-solid fa-database"></i>
-                  </div>
-                  <div>
-                    <h3>Database & Cloud</h3>
-                    <span className="skill-category-subtitle">
-                      Persistent Storage, DevOps & CI/CD
-                    </span>
-                  </div>
-                </div>
-                <div className="skill-tags">
-                  {[
-                    "MongoDB",
-                    "Firebase / Firestore",
-                    "MySQL",
-                    "SQLite",
-                    "Git / GitHub",
-                    "Vercel",
-                    "Cloudinary",
-                    "Postman",
-                  ].map((skill) => (
-                    <span key={skill} className="skill-tag">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================
-         Services Section (3-Card Grid)
-         ============================================ */}
-      <section id="services" className="section services-section">
-        <div className="container">
-          <div className="section-header">
-            <span className="section-badge">
-              <i className="fa-solid fa-compass-drafting"></i> Solutions
-            </span>
-            <h2 className="section-title">What I Can Do</h2>
-            <p className="section-subtitle">
-              Comprehensive end-to-end solutions engineered to transform concepts into high-impact digital experiences
-            </p>
-          </div>
-
-          <div className="services-deck">
-            {services.length === 0 ? (
-              <p className="text-text-secondary italic text-center col-span-full py-8">
-                No services configured yet.
+            <div>
+              <p className="font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                React Native
               </p>
-            ) : (
-              services.slice(0, 3).map((rawService, index) => {
-                const service = getEnrichedService(rawService, index);
-                return (
+              <p className="text-[var(--text-muted)] mt-0.5">
+                Cross-platform mobile builds
+              </p>
+            </div>
+            <div>
+              <p className="font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                Node &amp; Python
+              </p>
+              <p className="text-[var(--text-muted)] mt-0.5">
+                Reliable APIs &amp; backends
+              </p>
+            </div>
+            <div>
+              <p className="font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                Cloud &amp; Firebase
+              </p>
+              <p className="text-[var(--text-muted)] mt-0.5">
+                Real-time production scale
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================
+          2. About & Capabilities (Showcasy Asymmetric Split)
+          ============================================ */}
+        <section
+          id="about"
+          className="py-16 md:py-24 border-t border-[var(--border-color)]"
+        >
+          <div className="max-w-[1200px] mx-auto px-6 md:px-12 lg:px-[72px] space-y-14">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
+              <div className="lg:col-span-9 space-y-5">
+                <ScrollRevealText
+                  as="h2"
+                  text="A full-stack developer focused on building reliable web and mobile software"
+                  className="text-[30px] sm:text-[40px] lg:text-[48px] font-semibold leading-[1.08] tracking-[-0.025em] text-[var(--text-primary)]"
+                  initialOpacity={0.18}
+                  start="top 90%"
+                  end="top 58%"
+                />
+                <ScrollRevealText
+                  as="p"
+                  text="I work across frontend, backend, and deployment to build web platforms, mobile apps, and straightforward user interfaces. My focus is on writing maintainable code and delivering software that solves real problems."
+                  className="text-[16px] md:text-[17px] leading-[1.55] text-[var(--text-secondary)] max-w-[650px]"
+                  initialOpacity={0.18}
+                  start="top 92%"
+                  end="top 62%"
+                />
+                <div className="pt-2 flex flex-wrap gap-3">
                   <a
-                    key={service.id || `srv-${index}`}
                     href="#contact"
-                    className="service-deck-card"
-                    onClick={() => {
-                      setTimeout(() => {
-                        const msgInput = document.querySelector(
-                          'textarea[name="message"]'
-                        ) as HTMLTextAreaElement | null;
-                        if (msgInput) {
-                          msgInput.value = `Hi Havyas, I would like to inquire about your ${service.title} service.`;
-                          msgInput.focus();
-                        }
-                      }, 200);
-                    }}
-                    aria-label={`Inquire about ${service.title}`}
+                    className="inline-flex items-center gap-2.5 rounded-full border border-[var(--text-primary)] px-6 py-3.5 text-[15px] font-semibold text-[var(--text-primary)] hover:bg-[var(--text-primary)] hover:text-[var(--bg-body)] transition-colors"
                   >
-                    {/* Top Row: Icon + Number + Action Arrow */}
-                    <div className="service-deck-header">
-                      <div className="service-deck-icon-box">
-                        <i className={`fa-solid ${service.iconName || "fa-code"}`}></i>
-                      </div>
-                      <div className="service-deck-actions">
-                        <span className="service-deck-num">0{index + 1}</span>
-                        <div className="service-deck-arrow-btn" aria-hidden="true">
-                          <i className="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                        </div>
-                      </div>
+                    <span>About &amp; Contact</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="lg:col-span-3 flex flex-col lg:items-end gap-5 text-[14px] md:text-[15px] font-medium tracking-[0.04em] text-[var(--text-muted)]">
+                {capabilities.map((cap) => (
+                  <span key={cap}>{cap}</span>
+                ))}
+              </div>
+            </div>
+
+            {/* Tech Stack Circuit */}
+            <TechCircuit groups={techGroups} />
+          </div>
+        </section>
+
+        {/* ============================================
+          3. Services (Showcasy Editorial List Rows)
+          ============================================ */}
+        <section
+          id="services"
+          className="py-16 md:py-20 border-t border-[var(--border-color)]"
+        >
+          <div className="max-w-[1200px] mx-auto px-6 md:px-12 lg:px-[72px]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              <div className="scroll-text-reveal lg:col-span-4 space-y-2">
+                <h2 className="text-[26px] md:text-[32px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
+                  Services &amp; Solutions
+                </h2>
+                <p className="text-[14px] md:text-[15px] text-[var(--text-muted)]">
+                  Practical web, mobile, and backend development.
+                </p>
+              </div>
+
+              <div className="lg:col-span-8 divide-y divide-[var(--border-color)] border-b border-[var(--border-color)]">
+                {services.map((srv, idx) => (
+                  <a
+                    key={srv.id || idx}
+                    href="#contact"
+                    onClick={() => prefillServiceMessage(srv.title)}
+                    className="row-reveal py-5 flex items-center justify-between gap-6 group"
+                  >
+                    <div className="space-y-1">
+                      <h3 className="text-[18px] md:text-[20px] font-semibold text-[var(--text-primary)] group-hover:underline underline-offset-4">
+                        {srv.title}
+                      </h3>
+                      <p className="text-[14px] md:text-[15px] text-[var(--text-secondary)] max-w-xl">
+                        {srv.description}
+                      </p>
                     </div>
-
-                    {/* Visual Media Frame */}
-                    <div className="service-deck-frame">
-                      <img
-                        src={service.imageUrl}
-                        alt={service.title}
-                        className="service-deck-img"
-                        loading="lazy"
-                      />
-                    </div>
-
-                    {/* Content Area */}
-                    <div className="service-deck-content">
-                      <span className="service-deck-subtag">Service &middot; 0{index + 1}</span>
-                      <h3 className="service-deck-heading">{service.title}</h3>
-                      <p className="service-deck-paragraph">{service.description}</p>
-
-                      <div className="service-deck-link">
-                        <span>Get Started</span>
-                        <i className="fa-solid fa-arrow-right"></i>
-                      </div>
+                    <div className="w-10 h-10 shrink-0 rounded-full bg-[var(--bg-section-alt)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-primary)] group-hover:bg-[var(--text-primary)] group-hover:text-[var(--bg-body)] transition-colors">
+                      <ArrowUpRight className="w-5 h-5" />
                     </div>
                   </a>
-                );
-              })
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================
-         Projects Section
-         ============================================ */}
-      <section id="projects" className="section projects-section section-alt">
-        <div className="container">
-          <div className="section-header">
-            <span className="section-badge">
-              <i className="fa-solid fa-rocket"></i> Portfolio
-            </span>
-            <h2 className="section-title">Featured Projects</h2>
-            <p className="section-subtitle">
-              Curated selection of high-impact digital experiences, web applications, and brand platforms
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-            {works.length === 0 ? (
-              <p className="text-text-secondary italic text-center col-span-full py-8">
-                No projects loaded yet.
-              </p>
-            ) : (
-              works.slice(0, 4).map((work) => {
-                return (
-                  <div
-                    key={work.id}
-                    className="project-card-new group flex flex-col justify-between"
-                  >
-                    {/* Canvas Frame */}
-                    <div className="project-canvas-frame">
-                      {/* Inner Mockup Image */}
-                      <div className="project-inner-mockup">
-                        <img
-                          src={work.coverImageUrl || "/images/connectimage.png"}
-                          alt={work.title}
-                          className="w-full h-full object-cover object-top block"
-                          loading="lazy"
-                        />
-                      </div>
-
-                      {/* Hover Overlay with Live Demo and GitHub links */}
-                      <div
-                        className="project-hover-overlay"
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          background: "rgba(0, 0, 0, 0.7)",
-                          backdropFilter: "blur(4px)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: "0.6rem",
-                          opacity: 0,
-                          transition: "opacity 0.3s ease",
-                          zIndex: 10,
-                          borderRadius: "12px",
-                        }}
-                      >
-                        <a
-                          href={work.liveUrl || "https://havyas.in"}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="showcase-link-btn primary"
-                        >
-                          <i className="fa-solid fa-up-right-from-square"></i>{" "}
-                          Live Demo
-                        </a>
-                        <a
-                          href={work.githubUrl || "https://github.com/HavyasU"}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="showcase-link-btn"
-                        >
-                          <i className="fa-brands fa-github"></i> GitHub
-                        </a>
-                      </div>
-                    </div>
-
-                    {/* Card Metadata */}
-                    <div className="flex-grow flex flex-col justify-between pt-0.5">
-                      <div>
-                        {/* Title & Arrow Link */}
-                        <div className="flex justify-between items-start mb-1">
-                          <h3 className="text-lg font-bold text-text-primary tracking-tight">
-                            {work.title}
-                          </h3>
-                          <span className="text-base text-text-secondary font-light">
-                            ↗
-                          </span>
-                        </div>
-
-                        {/* Subtitle / Client */}
-                        <p className="text-[11px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
-                          {work.client || work.category}
-                        </p>
-
-                        {/* Tags Pill List */}
-                        <div className="flex flex-wrap gap-1.5 mb-3.5">
-                          {work.tags?.map((tag) => (
-                            <span
-                              key={tag}
-                              className="text-[11px] px-2 py-0.5 rounded-md bg-bg-section-alt border border-border-color text-text-secondary font-medium"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Case Study Page Link Button */}
-                      <Link
-                        href={`/projects/${work.id}`}
-                        className="btn btn-primary w-full text-center py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider block"
-                      >
-                        View Case Study &rarr;
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-
-          <div className="text-center mt-10">
-            <Link
-              href="/projects"
-              className="btn btn-secondary px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 shadow-sm"
-            >
-              Explore All Projects & Case Studies (
-              {works.length > 4 ? works.length : 7}+ Works){" "}
-              <i className="fa-solid fa-arrow-right"></i>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================
-         Testimonials Section
-         ============================================ */}
-      {testimonials.length > 0 && (
-        <section id="testimonials" className="section testimonials-section">
-          <div className="container">
-            <div className="section-header">
-              <span className="section-badge">
-                <i className="fa-solid fa-comment-dots"></i> Endorsements
-              </span>
-              <h2 className="section-title">Client Feedback</h2>
-              <p className="section-subtitle">
-                Testimonials from collaborators, engineering teams, and project stakeholders
-              </p>
-            </div>
-
-            <div className="testimonial-spotlight-card">
-              <div className="testimonial-top-row">
-                <div className="testimonial-quote-icon-box">
-                  <i className="fa-solid fa-quote-left"></i>
-                </div>
-                <div className="testimonial-stars">
-                  <i className="fa-solid fa-star"></i>
-                  <i className="fa-solid fa-star"></i>
-                  <i className="fa-solid fa-star"></i>
-                  <i className="fa-solid fa-star"></i>
-                  <i className="fa-solid fa-star"></i>
-                </div>
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeTestimonialIdx}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.2 }}
-                  style={{ minHeight: "70px" }}
-                >
-                  <p className="testimonial-quote-text">
-                    &ldquo;{testimonials[activeTestimonialIdx].quote}&rdquo;
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-
-              <div className="testimonial-author-wrapper">
-                <img
-                  src={
-                    testimonials[activeTestimonialIdx].avatarUrl ||
-                    "https://api.dicebear.com/7.x/avataaars/svg?seed=Demo"
-                  }
-                  alt={testimonials[activeTestimonialIdx].clientName}
-                  className="testimonial-avatar"
-                />
-                <div className="testimonial-author-info">
-                  <h4 className="testimonial-author-name">
-                    {testimonials[activeTestimonialIdx].clientName}
-                  </h4>
-                  <p className="testimonial-author-role">
-                    {testimonials[activeTestimonialIdx].company}
-                  </p>
-                </div>
-              </div>
-
-              {/* Slider Controls */}
-              <div className="testimonial-nav-controls">
-                <button
-                  type="button"
-                  className="testimonial-nav-btn"
-                  onClick={() =>
-                    setActiveTestimonialIdx((prev) =>
-                      prev === 0 ? testimonials.length - 1 : prev - 1
-                    )
-                  }
-                  aria-label="Previous testimonial"
-                >
-                  <i className="fa-solid fa-chevron-left text-xs"></i>
-                </button>
-
-                <div className="flex items-center gap-1.5">
-                  {testimonials.map((_, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setActiveTestimonialIdx(idx)}
-                      className="testimonial-dot-pill"
-                      style={{
-                        background:
-                          activeTestimonialIdx === idx
-                            ? "var(--text-primary)"
-                            : "var(--border-color)",
-                        width: activeTestimonialIdx === idx ? "22px" : "6px",
-                      }}
-                      aria-label={`Go to slide ${idx + 1}`}
-                    ></button>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  className="testimonial-nav-btn"
-                  onClick={() =>
-                    setActiveTestimonialIdx((prev) =>
-                      prev === testimonials.length - 1 ? 0 : prev + 1
-                    )
-                  }
-                  aria-label="Next testimonial"
-                >
-                  <i className="fa-solid fa-chevron-right text-xs"></i>
-                </button>
+                ))}
               </div>
             </div>
           </div>
         </section>
-      )}
 
-      {/* ============================================
-         Contact Section
-         ============================================ */}
-      <section id="contact" className="section contact-section section-alt">
-        <div className="container">
-          <div className="section-header">
-            <span className="section-badge">
-              <i className="fa-solid fa-paper-plane"></i> Get In Touch
-            </span>
-            <h2 className="section-title">Let&apos;s Build Something Great</h2>
-            <p className="section-subtitle">
-              Have a project in mind, need technical consulting, or exploring software collaborations? Reach out today.
-            </p>
+        {/* ============================================
+          4. Selected Works (Showcasy Large Cards)
+          ============================================ */}
+        <section
+          id="projects"
+          className="py-16 md:py-20 border-t border-[var(--border-color)]"
+        >
+          <div className="max-w-[1200px] mx-auto px-6 md:px-12 lg:px-[72px] space-y-9">
+            {/* Header Row */}
+            <div className="scroll-text-reveal flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <h2 className="text-[26px] md:text-[32px] font-semibold leading-none tracking-[-0.02em] text-[var(--text-primary)]">
+                Selected works
+              </h2>
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-2.5 rounded-full border border-[var(--text-primary)] px-5 py-3.5 text-[15px] font-semibold text-[var(--text-primary)] hover:bg-[var(--text-primary)] hover:text-[var(--bg-body)] transition-colors self-start sm:self-auto"
+              >
+                <span>View All Works</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            {/* Category Filter Pills */}
+            {categories.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory("all")}
+                  className={`px-4 py-2 rounded-full text-[13px] font-semibold border transition-colors cursor-pointer ${
+                    activeCategory === "all"
+                      ? "bg-[var(--text-primary)] text-[var(--bg-body)] border-[var(--text-primary)]"
+                      : "border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  All ({works.length})
+                </button>
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setActiveCategory(cat)}
+                    className={`px-4 py-2 rounded-full text-[13px] font-semibold border transition-colors cursor-pointer ${
+                      activeCategory === cat
+                        ? "bg-[var(--text-primary)] text-[var(--bg-body)] border-[var(--text-primary)]"
+                        : "border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Works Showcase Grid (2 in a row) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {filteredWorks.length === 0 ? (
+                <p className="text-[var(--text-muted)] italic py-8 col-span-full">
+                  No projects loaded yet.
+                </p>
+              ) : (
+                filteredWorks
+                  .slice(0, 4)
+                  .map((work) => <ProjectCard key={work.id} work={work} />)
+              )}
+            </div>
           </div>
+        </section>
 
-          <div className="max-w-6xl mx-auto">
+        {/* ============================================
+          5. Experience & 6. Education (Showcasy Editorial Rows)
+          ============================================ */}
+        <section
+          id="experience"
+          className="py-16 md:py-20 border-t border-[var(--border-color)]"
+        >
+          <div className="max-w-[1200px] mx-auto px-6 md:px-12 lg:px-[72px] space-y-16">
+            {/* Experience */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-              {/* Left Column: Direct Contact & Availability */}
-              <div className="lg:col-span-5 space-y-6">
-                {/* Availability Badge Card */}
-                <div className="p-6 rounded-2xl bg-bg-card border border-border-color shadow-sm flex items-center gap-4">
-                  <span className="relative flex h-3.5 w-3.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
-                  </span>
-                  <div>
-                    <span className="text-sm font-bold text-text-primary block">
-                      Available for New Projects
-                    </span>
-                    <span className="text-xs text-text-secondary">
-                      Full-Stack Web, Native Mobile & Architecture Consulting
-                    </span>
-                  </div>
-                </div>
-
-                {/* Direct Contact Cards */}
-                <div className="space-y-4">
-                  <a
-                    href="mailto:havyasu2005@gmail.com"
-                    className="p-5 rounded-2xl bg-bg-card border border-border-color hover:border-text-primary transition-all flex items-center justify-between group shadow-sm hover:-translate-y-1"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-bg-section-alt border border-border-color flex items-center justify-center text-text-primary text-lg group-hover:bg-text-primary group-hover:text-bg-body transition-all">
-                        <i className="fa-solid fa-envelope"></i>
-                      </div>
-                      <div>
-                        <span className="text-xs text-text-secondary block font-semibold uppercase tracking-wider">
-                          Email Me
-                        </span>
-                        <span className="text-sm font-bold text-text-primary">
-                          havyasu2005@gmail.com
-                        </span>
-                      </div>
-                    </div>
-                    <span className="text-sm font-bold text-text-secondary group-hover:text-text-primary group-hover:translate-x-1 transition-all">
-                      &rarr;
-                    </span>
-                  </a>
-
-                  <a
-                    href="https://api.whatsapp.com/send?phone=7483989780&text=Hey%2C%20I%20would%20like%20to%20connect%20with%20you%21"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-5 rounded-2xl bg-bg-card border border-border-color hover:border-text-primary transition-all flex items-center justify-between group shadow-sm hover:-translate-y-1"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-bg-section-alt border border-border-color flex items-center justify-center text-text-primary text-lg group-hover:bg-text-primary group-hover:text-bg-body transition-all">
-                        <i className="fa-brands fa-whatsapp"></i>
-                      </div>
-                      <div>
-                        <span className="text-xs text-text-secondary block font-semibold uppercase tracking-wider">
-                          WhatsApp Direct
-                        </span>
-                        <span className="text-sm font-bold text-text-primary">
-                          +91 7483989780
-                        </span>
-                      </div>
-                    </div>
-                    <span className="text-sm font-bold text-text-secondary group-hover:text-text-primary group-hover:translate-x-1 transition-all">
-                      &rarr;
-                    </span>
-                  </a>
-                </div>
+              <div className="scroll-text-reveal lg:col-span-4 space-y-2">
+                <h2 className="text-[26px] md:text-[32px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
+                  Work Experience
+                </h2>
+                <p className="text-[14px] md:text-[15px] text-[var(--text-muted)]">
+                  Hands-on software development roles and freelance delivery.
+                </p>
               </div>
 
-              {/* Right Column: Inquiry Form Card */}
-              <div className="lg:col-span-7">
-                <div className="p-8 sm:p-10 rounded-2xl bg-bg-card border border-border-color shadow-sm">
-                  <div className="mb-6 pb-4 border-b border-border-color">
-                    <h3 className="text-xl font-bold text-text-primary tracking-tight">
-                      Send a Message
-                    </h3>
-                    <p className="text-xs text-text-secondary mt-1">
-                      Fill out the form below and I&apos;ll respond within 24 hours.
+              <div className="lg:col-span-8 divide-y divide-[var(--border-color)] border-b border-[var(--border-color)]">
+                {experiences.map((exp) => (
+                  <div
+                    key={exp.id}
+                    className="row-reveal py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <h3 className="text-[18px] md:text-[20px] font-semibold text-[var(--text-primary)]">
+                        {exp.role}
+                      </h3>
+                      <p className="text-[14px] font-medium text-[var(--text-muted)]">
+                        {exp.company}
+                      </p>
+                      <p className="text-[14px] md:text-[15px] text-[var(--text-secondary)] max-w-xl pt-1">
+                        {exp.description}
+                      </p>
+                    </div>
+                    <span className="text-[13px] font-medium text-[var(--text-muted)] whitespace-nowrap">
+                      {exp.duration}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Education */}
+            <div
+              id="education"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start"
+            >
+              <div className="scroll-text-reveal lg:col-span-4 space-y-2">
+                <h2 className="text-[26px] md:text-[32px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
+                  Education
+                </h2>
+                <p className="text-[14px] md:text-[15px] text-[var(--text-muted)]">
+                  Academic foundations &amp; degrees.
+                </p>
+              </div>
+
+              <div className="lg:col-span-8 divide-y divide-[var(--border-color)] border-b border-[var(--border-color)]">
+                {educationList.map((edu) => (
+                  <div
+                    key={edu.id}
+                    className="row-reveal py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <h3 className="text-[18px] md:text-[20px] font-semibold text-[var(--text-primary)]">
+                        {edu.degree}
+                      </h3>
+                      <p className="text-[14px] font-medium text-[var(--text-muted)]">
+                        {edu.institution}
+                      </p>
+                      <p className="text-[14px] md:text-[15px] text-[var(--text-secondary)] max-w-xl pt-1">
+                        {edu.description}
+                      </p>
+                    </div>
+                    <span className="text-[13px] font-medium text-[var(--text-muted)] whitespace-nowrap">
+                      {edu.year}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================
+          Testimonials (Showcasy Centered Quote + Avatars)
+          ============================================ */}
+        {testimonials.length > 0 && (
+          <section
+            id="testimonials"
+            className="py-16 md:py-24 border-t border-[var(--border-color)]"
+          >
+            <div className="max-w-[1200px] mx-auto px-6 md:px-12 lg:px-[72px]">
+              <div className="scroll-text-reveal max-w-[784px] mx-auto text-center space-y-12">
+                <AnimatePresence mode="wait">
+                  <motion.p
+                    key={activeTestimonialIdx}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.25 }}
+                    className="text-[18px] md:text-[21px] leading-[1.45] text-[var(--text-primary)]"
+                  >
+                    &ldquo;{testimonials[activeTestimonialIdx].quote}&rdquo;
+                  </motion.p>
+                </AnimatePresence>
+
+                <div className="flex flex-wrap items-start justify-center gap-8 md:gap-14">
+                  {testimonials.map((item, idx) => {
+                    const isActive = idx === activeTestimonialIdx;
+                    return (
+                      <button
+                        key={item.id || idx}
+                        type="button"
+                        onClick={() => setActiveTestimonialIdx(idx)}
+                        className={`flex flex-col items-center gap-3 transition-opacity cursor-pointer ${
+                          isActive
+                            ? "opacity-100"
+                            : "opacity-40 hover:opacity-75"
+                        }`}
+                      >
+                        <img
+                          src={
+                            item.avatarUrl ||
+                            "https://api.dicebear.com/7.x/avataaars/svg?seed=Client"
+                          }
+                          alt={item.clientName}
+                          className="w-16 h-16 rounded-full object-cover border border-[var(--border-color)] bg-[var(--bg-section-alt)]"
+                        />
+                        <div className="text-center">
+                          <p className="text-[16px] font-semibold text-[var(--text-primary)]">
+                            {item.clientName}
+                          </p>
+                          <p className="text-[14px] text-[var(--text-muted)]">
+                            {item.company}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ============================================
+          7. CTA + Contact Section (Showcasy Finale)
+          ============================================ */}
+        <section
+          id="contact"
+          className="py-16 md:py-24 border-t border-[var(--border-color)]"
+        >
+          <div className="max-w-[1200px] mx-auto px-6 md:px-12 lg:px-[72px] space-y-16">
+            {/* Showcasy Big Display CTA */}
+            <div className="scroll-text-reveal text-center space-y-4">
+              <p className="text-[18px] md:text-[22px] font-medium text-[var(--text-primary)]">
+                Have an idea?
+              </p>
+              <h2 className="text-[38px] sm:text-[54px] lg:text-[68px] font-bold leading-none tracking-[-0.03em] text-[var(--text-primary)]">
+                Let&apos;s rock{" "}
+                <span className="text-[var(--text-accent-muted)]">together</span>
+              </h2>
+            </div>
+
+            {/* Contact Grid */}
+            <div className="section-reveal grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              <div className="lg:col-span-5 space-y-4">
+                <div className="p-6 rounded-[20px] bg-[var(--bg-section-alt)] border border-[var(--border-color)] flex items-center gap-3.5">
+                  <span className="relative flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[var(--text-primary)]">
+                      Available for New Projects
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Full-Stack Web, Mobile Apps &amp; Consulting
                     </p>
                   </div>
+                </div>
 
-                  <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                <a
+                  href="mailto:havyasu2005@gmail.com"
+                  className="p-5 rounded-[20px] bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--text-primary)] transition-colors flex items-center justify-between group"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-11 h-11 rounded-full bg-[var(--bg-section-alt)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-primary)]">
+                      <Mail className="w-5 h-5" />
+                    </div>
                     <div>
-                      <label className="text-xs font-bold text-text-secondary uppercase tracking-wider block mb-2">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                        Email
+                      </p>
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">
+                        havyasu2005@gmail.com
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-5 h-5 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors" />
+                </a>
+
+                <a
+                  href="https://api.whatsapp.com/send?phone=7483989780&text=Hey%2C%20I%20would%20like%20to%20connect%20with%20you%21"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-5 rounded-[20px] bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--text-primary)] transition-colors flex items-center justify-between group"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-11 h-11 rounded-full bg-[var(--bg-section-alt)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-primary)]">
+                      <MessageCircle className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                        WhatsApp
+                      </p>
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">
+                        +91 7483989780
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-5 h-5 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors" />
+                </a>
+              </div>
+
+              <div className="lg:col-span-7 p-7 md:p-9 rounded-[24px] bg-[var(--bg-section-alt)] border border-[var(--border-color)]">
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="contact-name"
+                        className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-2"
+                      >
                         Your Name
                       </label>
                       <input
+                        id="contact-name"
                         type="text"
                         placeholder="John Doe"
                         required
                         {...register("name")}
-                        className="w-full px-4 py-3 rounded-xl bg-bg-section-alt border border-border-color text-text-primary placeholder:text-text-secondary/60 text-sm focus:outline-none focus:border-text-primary transition-all"
+                        className="w-full px-4 py-3 rounded-xl bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--text-primary)] transition-colors"
                       />
                     </div>
-
                     <div>
-                      <label className="text-xs font-bold text-text-secondary uppercase tracking-wider block mb-2">
+                      <label
+                        htmlFor="contact-email"
+                        className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-2"
+                      >
                         Your Email
                       </label>
                       <input
+                        id="contact-email"
                         type="email"
                         placeholder="john@example.com"
                         required
                         {...register("email")}
-                        className="w-full px-4 py-3 rounded-xl bg-bg-section-alt border border-border-color text-text-primary placeholder:text-text-secondary/60 text-sm focus:outline-none focus:border-text-primary transition-all"
+                        className="w-full px-4 py-3 rounded-xl bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--text-primary)] transition-colors"
                       />
                     </div>
+                  </div>
 
-                    <div>
-                      <label className="text-xs font-bold text-text-secondary uppercase tracking-wider block mb-2">
-                        Message
-                      </label>
-                      <textarea
-                        placeholder="Tell me about your project, timeline, or inquiry..."
-                        required
-                        rows={4}
-                        {...register("message")}
-                        className="w-full px-4 py-3 rounded-xl bg-bg-section-alt border border-border-color text-text-primary placeholder:text-text-secondary/60 text-sm focus:outline-none focus:border-text-primary transition-all resize-none"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="btn btn-primary w-full py-3.5 px-6 rounded-xl font-bold text-xs uppercase tracking-wider block shadow-sm cursor-pointer disabled:opacity-50"
+                  <div>
+                    <label
+                      htmlFor="contact-message"
+                      className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-2"
                     >
-                      {isSubmitting ? "Sending Message..." : "Send Message"}
-                    </button>
+                      Message
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      placeholder="Tell me about your project, timeline, or inquiry..."
+                      required
+                      rows={4}
+                      {...register("message")}
+                      className="w-full px-4 py-3 rounded-xl bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--text-primary)] transition-colors resize-none"
+                    />
+                  </div>
 
-                    {isSubmitSuccessful && (
-                      <p className="text-xs text-emerald-500 font-semibold text-center pt-2">
-                        ✓ Message sent successfully! I&apos;ll get back to you soon.
-                      </p>
-                    )}
-                  </form>
-                </div>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center justify-center gap-2.5 w-full rounded-full bg-[var(--text-primary)] text-[var(--bg-body)] py-4 px-8 text-[15px] font-semibold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+                  >
+                    <span>
+                      {isSubmitting ? "Sending Message..." : "Send Message"}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+
+                  {isSubmitSuccessful && !submitError && (
+                    <p
+                      role="status"
+                      className="text-xs text-emerald-500 font-semibold text-center pt-1"
+                    >
+                      ✓ Message sent successfully! I&apos;ll get back to you
+                      soon.
+                    </p>
+                  )}
+                  {submitError && (
+                    <p
+                      role="alert"
+                      className="text-xs text-rose-500 font-semibold text-center pt-1"
+                    >
+                      {submitError}
+                    </p>
+                  )}
+                </form>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </PageTransition>
   );
 }
