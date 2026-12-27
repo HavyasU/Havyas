@@ -14,8 +14,11 @@ import {
   Bell,
   ArrowUpRight,
   Briefcase,
+  Eye,
+  MousePointerClick,
 } from 'lucide-react';
 import Link from 'next/link';
+import type { AnalyticsSummary } from '@/lib/firestore';
 
 interface DashboardStats {
   totalServices: number;
@@ -35,8 +38,12 @@ export default function AdminDashboard() {
     totalInquiries: 0,
     newInquiries: 0,
   });
-  const [seeding, setSeeding] = useState(false);
-  const [seedMessage, setSeedMessage] = useState('');
+  const [analytics, setAnalytics] = useState<AnalyticsSummary>({
+    pageVisits: 0,
+    ctaClicks: 0,
+    ctas: {},
+    pages: {},
+  });
   const [resumeUrl, setResumeUrl] = useState('/havyasU_Resume.pdf');
   const [uploadingResume, setUploadingResume] = useState(false);
 
@@ -53,32 +60,17 @@ export default function AdminDashboard() {
     loadStats();
 
     let unsubResume: (() => void) | undefined;
-    import('@/lib/firestore').then(({ subscribeToResumeUrl }) => {
+    let unsubAnalytics: (() => void) | undefined;
+    import('@/lib/firestore').then(({ subscribeToResumeUrl, subscribeToAnalytics }) => {
       unsubResume = subscribeToResumeUrl(setResumeUrl);
+      unsubAnalytics = subscribeToAnalytics(setAnalytics);
     });
 
     return () => {
       if (unsubResume) unsubResume();
+      if (unsubAnalytics) unsubAnalytics();
     };
   }, []);
-
-  const handleSeed = async () => {
-    if (!confirm('Are you sure you want to seed default mock data into Firestore? This will add missing items to your active collection.')) return;
-    setSeeding(true);
-    setSeedMessage('');
-    try {
-      const { seedFirestore } = await import('@/lib/firestore');
-      await seedFirestore();
-      setSeedMessage('Database seeded successfully! Reloading...');
-      setTimeout(() => {
-        window.location.reload();
-      }, 1500);
-    } catch (err: any) {
-      setSeedMessage(`Seeding failed: ${err.message}`);
-    } finally {
-      setSeeding(false);
-    }
-  };
 
   const cards = [
     {
@@ -122,28 +114,54 @@ export default function AdminDashboard() {
       href: '/admin/inquiries',
       badge: stats.newInquiries > 0 ? `${stats.newInquiries} new` : undefined,
     },
+    {
+      title: 'Page Visits',
+      value: analytics.pageVisits,
+      icon: Eye,
+      color: 'from-blue-500/20 to-cyan-600/10',
+      iconColor: 'text-sky-400',
+      href: '#analytics-breakdown',
+    },
+    {
+      title: 'CTA Clicks',
+      value: analytics.ctaClicks,
+      icon: MousePointerClick,
+      color: 'from-indigo-500/20 to-violet-600/10',
+      iconColor: 'text-indigo-400',
+      href: '#analytics-breakdown',
+    },
   ];
 
   return (
     <div className="space-y-10">
       {/* Header */}
-      <div className="flex items-center justify-between pb-6 border-b border-white/5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
-          <h1 className="text-3xl font-extrabold font-display">Dashboard</h1>
-          <p className="text-sm text-neutral-400 mt-1">Overview of your portfolio management metrics</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight">
+            Dashboard
+          </h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Overview of your portfolio management metrics
+          </p>
         </div>
-        <div className="relative">
-          <Bell className="w-6 h-6 text-neutral-400" />
-          {stats.newInquiries > 0 && (
-            <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center animate-pulse">
-              {stats.newInquiries}
-            </span>
-          )}
+        <div className="flex items-center gap-3 self-start sm:self-auto">
+          <Link
+            href="/admin/inquiries"
+            aria-label="View inquiries"
+            className="relative w-10 h-10 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors"
+          >
+            <Bell className="w-5 h-5 text-slate-300" />
+            {stats.newInquiries > 0 && (
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center animate-pulse">
+                {stats.newInquiries}
+              </span>
+            )}
+          </Link>
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {cards.map((card, i) => (
           <motion.div
             key={card.title}
@@ -153,26 +171,26 @@ export default function AdminDashboard() {
           >
             <Link
               href={card.href}
-              className={`block p-6 rounded-3xl bg-gradient-to-br ${card.color} border border-white/5 hover:border-white/10 transition-all duration-300 group`}
+              className={`block p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br ${card.color} border border-white/10 hover:border-white/25 transition-all duration-300 group shadow-sm`}
             >
               <div className="flex items-center justify-between mb-4">
                 <card.icon className={`w-6 h-6 ${card.iconColor}`} />
                 {card.badge && (
-                  <span className="px-2.5 py-1 text-[10px] font-bold bg-red-500 text-white rounded-full">
+                  <span className="px-2.5 py-1 text-[10px] font-bold bg-rose-500 text-white rounded-full">
                     {card.badge}
                   </span>
                 )}
-                <ArrowUpRight className="w-4 h-4 text-neutral-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <ArrowUpRight className="w-4 h-4 text-slate-400 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
               </div>
-              <p className="text-4xl font-extrabold text-white mb-1">{card.value}</p>
-              <p className="text-xs text-neutral-400">{card.title}</p>
+              <p className="text-3xl sm:text-4xl font-extrabold text-white mb-1">{card.value}</p>
+              <p className="text-xs font-medium text-slate-300">{card.title}</p>
             </Link>
           </motion.div>
         ))}
       </div>
 
       {/* Quick Actions and Database Utils */}
-      <div className="rounded-3xl border border-white/5 bg-white/[0.02] p-8 space-y-8">
+      <div className="rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0F172A]/60 p-5 sm:p-8 space-y-8">
         <div>
           <h2 className="text-xl font-bold font-display text-white flex items-center gap-2 mb-4">
             <TrendingUp className="w-5 h-5 text-neutral-400" />
@@ -229,9 +247,9 @@ export default function AdminDashboard() {
                     setResumeUrl(url);
                     await updateResumeUrl(url);
                     alert('Resume PDF uploaded and saved live!');
-                  } catch (err: any) {
+                  } catch (err: unknown) {
                     console.error('Resume upload failed', err);
-                    alert('Upload failed: ' + err.message);
+                    alert('Upload failed: ' + (err instanceof Error ? err.message : 'Unknown error'));
                   } finally {
                     setUploadingResume(false);
                   }
@@ -267,23 +285,62 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div className="border-t border-white/5 pt-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="text-center sm:text-left space-y-1">
-            <h3 className="text-base font-bold text-white">Database Seed Tool</h3>
-            <p className="text-xs text-neutral-400">Initialize your live Firebase Firestore backend with default mockup portfolio data.</p>
+        {/* Cloud Analytics Breakdown */}
+        <div id="analytics-breakdown" className="border-t border-white/10 pt-8 space-y-4">
+          <div>
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <MousePointerClick className="w-4 h-4 text-sky-400" />
+              Cloud Analytics Breakdown
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Live page visits and CTA interactions synced to Firestore.
+            </p>
           </div>
-          <button
-            onClick={handleSeed}
-            disabled={seeding}
-            className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white text-black hover:opacity-90 active:scale-95 text-sm font-bold transition-all disabled:opacity-50"
-          >
-            {seeding ? 'Seeding Backend...' : 'Seed Sample Data'}
-          </button>
-        </div>
 
-        {seedMessage && (
-          <p className="text-xs text-neutral-300 text-center sm:text-left font-medium">{seedMessage}</p>
-        )}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Top Pages
+              </p>
+              {Object.keys(analytics.pages || {}).length === 0 ? (
+                <p className="text-xs text-slate-500">No page visits recorded yet.</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {Object.entries(analytics.pages)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 5)
+                    .map(([pageKey, count]) => (
+                      <div key={pageKey} className="flex items-center justify-between text-xs">
+                        <span className="text-slate-300 font-mono truncate">{pageKey}</span>
+                        <span className="font-bold text-white">{count}</span>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                CTA Interactions
+              </p>
+              {Object.keys(analytics.ctas || {}).length === 0 ? (
+                <p className="text-xs text-slate-500">No CTA clicks recorded yet.</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {Object.entries(analytics.ctas)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 5)
+                    .map(([ctaKey, count]) => (
+                      <div key={ctaKey} className="flex items-center justify-between text-xs">
+                        <span className="text-slate-300 font-mono truncate">{ctaKey}</span>
+                        <span className="font-bold text-white">{count}</span>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

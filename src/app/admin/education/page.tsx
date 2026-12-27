@@ -169,13 +169,17 @@ export default function AdminEducationPage() {
               onClick={() => setIsModalOpen(false)}
               className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm"
             />
-            <div className="fixed inset-0 z-50 overflow-y-auto p-4 flex items-start sm:items-center justify-center min-h-screen">
+            <div
+              data-lenis-prevent
+              className="fixed inset-0 z-50 overflow-y-auto overscroll-contain p-3 sm:p-4 flex items-start sm:items-center justify-center"
+            >
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="relative w-full max-w-lg bg-[#0F172A] border border-white/10 rounded-3xl p-6 md:p-8 text-white space-y-6 my-auto shadow-2xl"
-                style={{ overflowY: 'auto', maxHeight: '85vh' }}
+                role="dialog"
+                aria-modal="true"
+                className="relative w-full max-w-lg max-h-[90svh] overflow-y-auto overscroll-contain bg-[#0F172A] border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-6 md:p-8 text-white space-y-6 my-auto shadow-2xl"
               >
                 <div className="flex items-center justify-between border-b border-white/5 pb-4">
                   <h3 className="text-xl font-bold">

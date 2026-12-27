@@ -1,31 +1,42 @@
 // ============================================
 // Admin Login Page
 // ============================================
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { Mail, Lock, Loader2, AlertCircle } from 'lucide-react';
-import { signIn } from '@/lib/auth';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import { Mail, Lock, Loader2, AlertCircle } from "lucide-react";
+import { signIn, useAuth } from "@/lib/auth";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const { user, loading: authLoading } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      router.replace("/admin");
+    }
+  }, [authLoading, user, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
     try {
       await signIn(email, password);
-      router.push('/admin');
-    } catch (err: any) {
-      setError(err.message || 'Invalid email or password. Please try again.');
+      router.push("/admin");
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Invalid email or password. Please try again."
+      );
     }
     setLoading(false);
   };
@@ -41,9 +52,15 @@ export default function AdminLoginPage() {
         <div className="rounded-3xl bg-[#0F172A] border border-white/10 p-8 md:p-10 shadow-2xl space-y-8">
           {/* Logo */}
           <div className="text-center">
-            <h1 className="font-display text-3xl font-extrabold tracking-tight mb-2">Havyas U.</h1>
-            <h2 className="text-xl font-bold text-neutral-200">Admin Control Panel</h2>
-            <p className="text-xs text-neutral-400 mt-2">Sign in to manage your portfolio content</p>
+            <h1 className="font-display text-3xl font-extrabold tracking-tight mb-2">
+              Havyas U.
+            </h1>
+            <h2 className="text-xl font-bold text-neutral-200">
+              Admin Control Panel
+            </h2>
+            <p className="text-xs text-neutral-400 mt-2">
+              Sign in to manage your portfolio content
+            </p>
           </div>
 
           {/* Error Message */}
@@ -68,9 +85,10 @@ export default function AdminLoginPage() {
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
                 <input
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@havyas.in"
+                  placeholder="you@example.com"
                   required
                   className="w-full pl-11 pr-4 py-3 rounded-xl border border-white/10 bg-white/5 text-white text-sm focus:outline-none focus:border-white focus:ring-1 focus:ring-white/20 transition-all placeholder:text-white/20"
                 />
@@ -85,6 +103,7 @@ export default function AdminLoginPage() {
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
                 <input
                   type="password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -105,18 +124,12 @@ export default function AdminLoginPage() {
                   Authenticating...
                 </>
               ) : (
-                'Sign In'
+                "Sign In"
               )}
             </button>
           </form>
 
           {/* Quick Fallback Note */}
-          <div className="text-center">
-            <p className="text-[11px] text-neutral-400 mt-4 leading-relaxed">
-              Default Admin Credentials: <br />
-              <strong className="text-white">admin@havyas.in</strong> / <strong className="text-white">havyas2005</strong>
-            </p>
-          </div>
         </div>
       </motion.div>
     </div>

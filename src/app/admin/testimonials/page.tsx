@@ -90,7 +90,7 @@ export default function AdminTestimonialsPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between pb-6 border-b border-white/5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <h1 className="text-3xl font-extrabold font-display">Manage Testimonials</h1>
           <p className="text-sm text-neutral-400 mt-1">{testimonials.length} reviews configured</p>
@@ -104,26 +104,25 @@ export default function AdminTestimonialsPage() {
       </div>
 
       {/* Testimonials Table */}
-      <div className="rounded-3xl border border-white/5 bg-white/[0.01] overflow-hidden">
+      <div className="rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0F172A]/50 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-white/[0.03] border-b border-white/5">
               <th className="text-left px-6 py-4 text-neutral-400 font-semibold uppercase tracking-wider text-xs">Client</th>
               <th className="text-left px-6 py-4 text-neutral-400 font-semibold uppercase tracking-wider text-xs hidden md:table-cell">Company</th>
-              <th className="text-left px-6 py-4 text-neutral-400 font-semibold uppercase tracking-wider text-xs hidden lg:table-cell">Rating</th>
               <th className="text-right px-6 py-4 text-neutral-400 font-semibold uppercase tracking-wider text-xs">Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={4} className="px-6 py-20 text-center">
+                <td colSpan={3} className="px-6 py-20 text-center">
                   <Loader2 className="w-8 h-8 text-white animate-spin mx-auto" />
                 </td>
               </tr>
             ) : testimonials.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-6 py-12 text-center text-neutral-400">
+                <td colSpan={3} className="px-6 py-12 text-center text-neutral-400">
                   No testimonials configured yet. Click &quot;Add Testimonial&quot; to configure one.
                 </td>
               </tr>
@@ -138,9 +137,6 @@ export default function AdminTestimonialsPage() {
                 >
                   <td className="px-6 py-4 font-bold text-white">{test.clientName}</td>
                   <td className="px-6 py-4 text-neutral-300 hidden md:table-cell">{test.company}</td>
-                  <td className="px-6 py-4 text-amber-400 hidden lg:table-cell">
-                    {'★'.repeat(test.rating)}{'☆'.repeat(5 - test.rating)}
-                  </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-3">
                       <button
@@ -177,12 +173,17 @@ export default function AdminTestimonialsPage() {
               onClick={() => setIsModalOpen(false)}
               className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm"
             />
-            <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4">
+            <div
+              data-lenis-prevent
+              className="fixed inset-0 z-50 overflow-y-auto overscroll-contain flex items-start sm:items-center justify-center p-3 sm:p-4"
+            >
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="w-full max-w-lg bg-[#0F172A] border border-white/10 rounded-3xl p-6 md:p-8 text-white space-y-6"
+                role="dialog"
+                aria-modal="true"
+                className="w-full max-w-lg max-h-[90svh] overflow-y-auto overscroll-contain bg-[#0F172A] border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-6 md:p-8 text-white space-y-6 my-auto"
               >
                 <div className="flex items-center justify-between border-b border-white/5 pb-4">
                   <h3 className="text-xl font-bold font-display">
@@ -222,32 +223,16 @@ export default function AdminTestimonialsPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-neutral-400 uppercase tracking-wider block">Rating (1 to 5 Stars)</label>
-                      <select
-                        value={form.rating}
-                        onChange={(e) => setForm({ ...form, rating: Number(e.target.value) || 5 })}
-                        className="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/5 text-sm focus:outline-none focus:border-white transition-all text-white [&>option]:bg-[#0F172A]"
-                      >
-                        <option value={5}>5 Stars</option>
-                        <option value={4}>4 Stars</option>
-                        <option value={3}>3 Stars</option>
-                        <option value={2}>2 Stars</option>
-                        <option value={1}>1 Star</option>
-                      </select>
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-neutral-400 uppercase tracking-wider block">Avatar Image URL</label>
-                      <input
-                        type="text"
-                        required
-                        value={form.avatarUrl}
-                        onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })}
-                        placeholder="https://api.dicebear.com/..."
-                        className="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/5 text-sm focus:outline-none focus:border-white transition-all text-xs"
-                      />
-                    </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-neutral-400 uppercase tracking-wider block">Avatar Image URL</label>
+                    <input
+                      type="text"
+                      required
+                      value={form.avatarUrl}
+                      onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })}
+                      placeholder="https://api.dicebear.com/..."
+                      className="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/5 text-sm focus:outline-none focus:border-white transition-all text-xs"
+                    />
                   </div>
 
                   <div className="space-y-1.5">

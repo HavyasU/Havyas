@@ -90,7 +90,7 @@ export default function AdminExperiencePage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between pb-6 border-b border-white/5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <h1 className="text-3xl font-extrabold font-display">Manage Experiences</h1>
           <p className="text-sm text-neutral-400 mt-1">{experiences.length} experience milestones configured</p>
@@ -104,7 +104,7 @@ export default function AdminExperiencePage() {
       </div>
 
       {/* Experience Table */}
-      <div className="rounded-3xl border border-white/5 bg-white/[0.01] overflow-hidden">
+      <div className="rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0F172A]/50 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-white/[0.03] border-b border-white/5">
@@ -177,12 +177,17 @@ export default function AdminExperiencePage() {
               onClick={() => setIsModalOpen(false)}
               className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm"
             />
-            <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4">
+            <div
+              data-lenis-prevent
+              className="fixed inset-0 z-50 overflow-y-auto overscroll-contain flex items-start sm:items-center justify-center p-3 sm:p-4"
+            >
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="w-full max-w-lg bg-[#0F172A] border border-white/10 rounded-3xl p-6 md:p-8 text-white space-y-6"
+                role="dialog"
+                aria-modal="true"
+                className="w-full max-w-lg max-h-[90svh] overflow-y-auto overscroll-contain bg-[#0F172A] border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-6 md:p-8 text-white space-y-6 my-auto shadow-2xl"
               >
                 <div className="flex items-center justify-between border-b border-white/5 pb-4">
                   <h3 className="text-xl font-bold font-display">
