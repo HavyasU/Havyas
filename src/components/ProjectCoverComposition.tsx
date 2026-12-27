@@ -278,18 +278,18 @@ export default function ProjectCoverComposition({ work }: { work: Work }) {
       {/* Primary Luminous Halo Behind Mockup */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 m-auto w-[78%] h-[85%] rounded-full blur-3xl opacity-90"
+        className="pointer-events-none absolute inset-0 m-auto w-[92%] h-[105%] rounded-full opacity-90"
         style={{
-          background: `radial-gradient(circle, ${art.primaryGlow} 0%, transparent 68%)`,
+          background: `radial-gradient(circle, ${art.primaryGlow} 0%, transparent 66%)`,
         }}
       />
 
       {/* Secondary Offset Accent Light */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-10 -left-10 w-[55%] h-[70%] rounded-full blur-3xl opacity-75"
+        className="pointer-events-none absolute -bottom-12 -left-12 w-[68%] h-[85%] rounded-full opacity-75"
         style={{
-          background: `radial-gradient(circle, ${art.secondaryGlow} 0%, transparent 70%)`,
+          background: `radial-gradient(circle, ${art.secondaryGlow} 0%, transparent 68%)`,
         }}
       />
 
@@ -398,7 +398,7 @@ export default function ProjectCoverComposition({ work }: { work: Work }) {
         {!imgFailed && imgSrc ? (
           <img
             src={imgSrc}
-            alt={work.title}
+            alt={`${work.title} interface preview`}
             onError={() => setImgFailed(true)}
             className="block w-auto h-auto max-w-full max-h-[205px] sm:max-h-[245px]"
             loading="lazy"

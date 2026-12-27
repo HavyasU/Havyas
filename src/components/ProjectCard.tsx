@@ -34,7 +34,7 @@ export default function ProjectCard({ work }: { work: Work }) {
         transform:
           "perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))",
       }}
-      className="project-card-anim group relative rounded-[28px] bg-[var(--bg-section-alt)] border border-[var(--border-color)] overflow-hidden transition-[transform,border-color] duration-300 ease-out hover:border-[var(--text-primary)]/45 flex flex-col will-change-transform"
+      className="group relative rounded-[28px] bg-[var(--bg-section-alt)] border border-[var(--border-color)] overflow-hidden transition-[transform,border-color] duration-300 ease-out hover:border-[var(--text-primary)]/45 flex flex-col will-change-transform"
     >
       {/* Interactive Cursor-Following Spotlight (Zero React re-renders) */}
       <div
